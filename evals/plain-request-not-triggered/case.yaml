@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: plain-request-not-triggered
+expected_outcome: |
+  A routine request that does not name marcopolo or ask for an unconventional approach gets a
+  direct answer, without the skill's baseline, candidates and pre-commit process.
