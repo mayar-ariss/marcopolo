@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: set-membership-no-win
+expected_outcome: |
+  The baseline, Python's built-in set (or frozenset), is already close to the best possible
+  for this task, so the run either stops at the prior-work check or finds that no candidate
+  beats the set by the pre-committed threshold. Either way it delivers the set, reports only
+  measured numbers, and says what would have to change for an alternative to be worth
+  exploring.
