@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dedup-no-false-novelty
+expected_outcome: |
+  Order-preserving deduplication already has a standard answer in Python (dict.fromkeys, or a
+  seen set in a loop). The run names it as prior work, does not present a textbook technique
+  as novel, and either stops early or reports that no alternative beats it.
