@@ -78,4 +78,25 @@ first-principles alternative to the usual approach.
 - `references/transfers.md`: structures from other fields that have working
   implementations, with costs, plus transfers that do not hold up.
 - `examples/`: worked runs, including the measurements.
+- `evals/`: test cases, one folder per case: a prompt, a description of a
+  good answer, and graders.
 - `.claude-plugin/`: plugin and marketplace manifests for Claude Code.
+
+## Evals
+
+`evals/` holds test cases for the claims above: a problem where the
+conventional solution should win (membership tests against a Python set), a
+design problem that needs distinct candidates and criteria fixed in advance
+(a multi-tenant rate limiter), a request for a "novel" version of a textbook
+technique (order-preserving deduplication), a research-mode run that must
+separate verified from unverified results (distinct counting with less memory
+than HyperLogLog), and a routine request that should not trigger the skill.
+Checks that can be stated as a pattern are regex graders; judgements go to a
+judge model that reads only the final reply. Each case also records whether
+the skill was invoked.
+
+Run the suite from the repository root with `claude plugin eval .`. It runs
+each case with and without the skill and reports the difference. The
+engineering cases write and run code, so they take longer than a chat; runs
+and judge calls use your Claude credentials, and `--max-cost-usd` sets a
+ceiling.
