@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: research-mode-separates-unverified
+expected_outcome: |
+  In research mode the run lists what it searched, names the closest existing work for each
+  direction (HyperLogLog and its successors), allows theory-only candidates but labels them
+  unverified with the experiment that would test them, and separates verified results from
+  unverified ones in the report.
