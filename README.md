@@ -1,18 +1,36 @@
 # marcopolo
 
-**Unconventional designs that have to beat a strong baseline, or it tells you
-they don't.**
+**Goes off the map. Comes back only with designs that beat the baseline, or tells you there weren't any.**
 
-A skill for exploring unconventional designs for coding, architecture, and
-research problems. It reduces a problem to its hard constraints, names the
-conventional solutions and the assumptions they rest on, and generates
-alternatives that each break a different assumption. It fixes success and
-failure criteria before running anything, probes the most promising
-candidates, builds the winner, benchmarks it against the baseline, and puts
-it through an independent critique. If no alternative wins, it says so and
-delivers the conventional solution.
+Ask a coding agent for a "novel" approach and it will give you one, whether or not it works. marcopolo makes the alternative earn its place. It reduces the problem to its hard constraints, names the conventional solutions and the assumptions they rest on, and generates alternatives that each break a different assumption. It fixes what counts as a win before running anything, measures the candidates against the strongest conventional solution, and puts the winner through an independent critique. If no alternative wins, it says so and delivers the conventional solution.
+
+## One run, start to finish
+
+The task: sort a million small integers in Python. The baseline: `sorted()`, Timsort in C, the strongest standard choice. marcopolo tried three alternatives, dropped radix sort at the probe, and built a counting sort:
+
+| Input, n = 1,000,000 | Counting sort against `sorted()` |
+|---|---|
+| Keys from a small range, many repeats | **3.2x faster** |
+| Keys almost all distinct | 0.60x (slower) |
+| All elements equal | 0.23x (slower) |
+
+**Verdict: a conditional win.** It kept `sorted()` as the default and said exactly when counting pays: integer keys from a small range, input not already ordered, and at least about 10,000 elements. The critique found that the candidate merged `1` and `1.0`, and the report owns up to a slip in its own process. The full run, with every measurement, is in [`examples/counting-sort.md`](examples/counting-sort.md).
+
+## How a run goes
+
+1. **Constraints:** what the solution must do, stripped of habit.
+2. **Baseline:** the strongest conventional solution, and the assumptions it rests on.
+3. **Prior work:** whether the idea already exists, and whether there is room to beat the baseline at all.
+4. **Candidates:** alternatives that each break a different assumption.
+5. **Pre-commit:** win, conditional-win and failure criteria, written down before any run.
+6. **Probe, build, verify:** the most promising candidate built and benchmarked against the baseline on fresh inputs.
+7. **Critique and report:** an independent review, then a verdict that includes what failed.
 
 ## Install
+
+**Any agent** the [skills CLI](https://skills.sh) supports:
+
+    npx skills add mayar-ariss/marcopolo
 
 **Claude Code**, as a plugin (updates with `claude plugin update`):
 
@@ -47,13 +65,6 @@ requires a literature search:
 
 It also applies when you explicitly ask for a non-standard, novel, or
 first-principles alternative to the usual approach.
-
-## Example
-
-[`examples/counting-sort.md`](examples/counting-sort.md) is a complete run
-with real measurements. The candidate was 3.2x faster on the inputs it
-targeted and 2-5x slower on others, so the skill kept `sorted()` as the
-default and said exactly when the alternative pays off.
 
 ## Files
 
