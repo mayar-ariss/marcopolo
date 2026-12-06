@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: rate-limiter-design
+expected_outcome: |
+  The run states the mode, restates the problem with a metric, names the conventional rate
+  limiters (token bucket, leaky bucket, fixed or sliding window, GCRA) and the assumption each
+  rests on, generates at least three candidates that each break a different assumption, and
+  writes the success and failure criteria before any measurement. The report says where the
+  chosen design breaks and what it costs to maintain.
