@@ -1,6 +1,7 @@
 {
   "name": "marcopolo",
   "displayName": "marcopolo",
+  "version": "1.0.0",
   "description": "Explore unconventional designs for coding, architecture, and research problems, and keep only those that beat a strong baseline under criteria fixed in advance.",
   "author": {
     "name": "Mayar Ariss",
