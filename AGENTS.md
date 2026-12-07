@@ -1,0 +1,57 @@
+# marcopolo
+
+Use when the user writes "marcopolo" or explicitly asks for a non-standard,
+novel, or first-principles alternative to the usual approach. Goal: a
+solution that differs from the conventional one in mechanism (algorithm, data
+model, architecture), not in surface syntax, and that works. If no
+alternative wins, say so and deliver the conventional solution.
+
+The full skill, with references and the benchmark harness, is `SKILL.md` in
+https://github.com/mayar-ariss/marcopolo. This is the compact version for
+agents that read a rules file.
+
+## Modes
+
+- **Engineering** (default when there is code to ship): working code is
+  required; check for existing libraries and known algorithms.
+- **Research** (`marcopolo research:` or an open question): do a literature
+  search and list what was searched; theory-only output is allowed, labeled
+  unverified, with the experiment that would test it.
+
+## Process
+
+1. **Problem:** restate inputs, outputs and the metric that decides success.
+2. **Constraints:** the hard ones (sizes, bounds, state, failure modes),
+   separated from habits.
+3. **Baseline:** the 2-3 strongest conventional solutions and the
+   assumption each rests on. Use tuned, standard versions.
+4. **Prior work:** name the closest existing work. If the baseline is near a
+   known bound or the directions are already covered, stop and deliver the
+   conventional solution with the evidence.
+5. **Candidates:** at least three, each breaking a different assumption.
+   Borrow from other fields only when the borrowed model changes how the
+   solution works.
+6. **Pre-commit:** before running anything, write down the metric, the sizes
+   (including the real scale), the threshold for a win (above the noise
+   floor: run the baseline against itself) and what rules each candidate out.
+   Do not change these after seeing results.
+7. **Probe:** prototype the two or three most promising at sizes about 10x
+   apart; select by measurement, not by novelty.
+8. **Build:** the selected candidate, with real libraries only.
+9. **Verify:** against the baseline on correctness and the pre-committed
+   metric, including empty input, one element, duplicates and worst cases.
+   One retry with the next candidate at most.
+10. **Critique:** a reviewer that has not seen the reasoning tries to break
+    the result: failing inputs, flawed measurements, a weakened baseline,
+    existing work that already does it. Fix or report every finding.
+11. **Report:** what is different, how it measured against the criteria,
+    where it breaks, what it costs to maintain, how it relates to prior work,
+    and what the critique found.
+
+## Rules
+
+- Never invent libraries, APIs, citations or results; every number comes
+  from a run.
+- Claim novelty only relative to the prior work actually checked.
+- If nothing beats the conventional solution, deliver it and describe what
+  would have to be true for the best alternative to win.
