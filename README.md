@@ -1,5 +1,7 @@
 # marcopolo
 
+[![checks](https://github.com/mayar-ariss/marcopolo/actions/workflows/checks.yml/badge.svg)](https://github.com/mayar-ariss/marcopolo/actions/workflows/checks.yml)
+
 **Goes off the map. Comes back only with designs that beat the baseline, or tells you there weren't any.**
 
 Ask a coding agent for a "novel" approach and it will give you one, whether or not it works. marcopolo makes the alternative earn its place. It reduces the problem to its hard constraints, names the conventional solutions and the assumptions they rest on, and generates alternatives that each break a different assumption. It fixes what counts as a win before running anything, measures the candidates against the strongest conventional solution, and puts the winner through an independent critique. If no alternative wins, it says so and delivers the conventional solution.
@@ -7,6 +9,8 @@ Ask a coding agent for a "novel" approach and it will give you one, whether or n
 ## One run, start to finish
 
 The task: sort a million small integers in Python. The baseline: `sorted()`, Timsort in C, the strongest standard choice. marcopolo tried three alternatives, dropped radix sort at the probe, and built a counting sort:
+
+![Speed of counting sort relative to sorted() at 1,000, 100,000 and 1,000,000 elements: up to 3.2 times faster on keys from a small range, slower on almost-distinct keys and on all-equal input](assets/counting-sort.svg)
 
 | Input, n = 1,000,000 | Counting sort against `sorted()` |
 |---|---|
@@ -41,6 +45,11 @@ or from your shell:
     claude plugin marketplace add mayar-ariss/marcopolo
     claude plugin install marcopolo@marcopolo
 
+**Codex, Cursor, Copilot and other agents that read a rules file**: copy
+[`AGENTS.md`](AGENTS.md), the compact version of the skill, into your
+project. For Cursor, `.cursor/rules/marcopolo.mdc` holds the same rules as a
+project rule.
+
 **Claude Code**, as a plain skill:
 
     git clone https://github.com/mayar-ariss/marcopolo ~/.claude/skills/marcopolo
@@ -66,9 +75,22 @@ requires a literature search:
 It also applies when you explicitly ask for a non-standard, novel, or
 first-principles alternative to the usual approach.
 
+## Commands
+
+In Claude Code, the plugin also adds two commands that run one part of the
+process on its own:
+
+| Command | What it does |
+|---|---|
+| `/marcopolo-critique <target>` | Tries to break an existing design, diff or result, as the skill's independent critique: failing inputs, flawed measurements, a weakened baseline, existing work that already does it. |
+| `/marcopolo-bench <baseline> <candidate> <inputs>` | Benchmarks a candidate against a baseline with `scripts/compare.py`: criteria first, then the noise floor, the table and a verdict. |
+
 ## Files
 
 - `SKILL.md`: the process and rules.
+- `AGENTS.md` and `.cursor/rules/marcopolo.mdc`: the compact version for
+  agents that read a rules file.
+- `commands/`: the two Claude Code commands.
 - `scripts/compare.py`: benchmark harness that runs a baseline and a
   candidate over a range of input sizes and reports time, peak memory,
   speedup, and whether the outputs agree. Standard library only; run
@@ -77,7 +99,10 @@ first-principles alternative to the usual approach.
   established example and its risks.
 - `references/transfers.md`: structures from other fields that have working
   implementations, with costs, plus transfers that do not hold up.
-- `examples/`: worked runs, including the measurements.
+- `examples/`: worked runs, including the measurements; `assets/` holds the
+  README chart.
+- `scripts/check_repo.py`: the checks GitHub Actions runs on every push:
+  manifests, eval files, the compact rules and the harness.
 - `evals/`: test cases, one folder per case: a prompt, a description of a
   good answer, and graders.
 - `.claude-plugin/`: plugin and marketplace manifests for Claude Code.
