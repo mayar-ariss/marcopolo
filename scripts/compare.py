@@ -26,6 +26,27 @@ included in the timings.
 Exit status is 1 if any outputs disagree, the check function raises, or the
 candidate raises or times out. Baseline failures are reported in the table
 but do not fail the run.
+
+Command mode (--cmd) compares two programs in any language instead of two
+Python functions. Each program reads one input on stdin and writes its result
+to stdout; outputs agree when the bytes are equal, unless --check is given.
+--inputs is either a command with {n} and {seed} placeholders that prints one
+input, or a Python make_input(n, seed) that returns str or bytes:
+
+    python scripts/compare.py --cmd \\
+        --baseline "./baseline" \\
+        --candidate "./candidate" \\
+        --inputs "python3 gen.py {n} {seed}" \\
+        --sizes 0,1,1000,1000000
+
+Commands run through the shell. Times are wall times of the whole process,
+start-up included, so measure the noise floor and process start-up by passing
+the baseline as both sides, and use sizes where the work dominates. The peak
+column is the program's maximum resident set size (Unix only; "-" elsewhere).
+A process started from Python counts the harness's own memory towards its
+peak, so peaks below a floor of roughly that size cannot be seen; the floor,
+measured with an empty command, is printed under the table.
+A --check function receives (input, baseline_out, candidate_out) as bytes.
 """
 
 import argparse
@@ -35,9 +56,13 @@ import importlib
 import importlib.util
 import json
 import os
+import re
 import signal
 import statistics
+import subprocess
 import sys
+import tempfile
+import threading
 import time
 import tracemalloc
 
@@ -128,6 +153,80 @@ def measure(fn, inp, repeats, timeout):
     return result, times, peak
 
 
+def run_command(cmd, input_path, timeout):
+    """Run a shell command with input_path on stdin. Returns (stdout bytes,
+    seconds, peak RSS in bytes or None). Raises Timeout or RuntimeError."""
+    with open(input_path, "rb") as stdin, tempfile.TemporaryFile() as stdout, \
+            tempfile.TemporaryFile() as stderr:
+        start = time.perf_counter()
+        proc = subprocess.Popen(cmd, shell=True, stdin=stdin, stdout=stdout,
+                                stderr=stderr)
+        done = {}
+
+        def wait():
+            if hasattr(os, "wait4"):
+                _, status, usage = os.wait4(proc.pid, 0)
+                done["end"] = time.perf_counter()
+                proc.returncode = os.waitstatus_to_exitcode(status)
+                # ru_maxrss is in KiB on Linux and in bytes on macOS.
+                scale = 1 if sys.platform == "darwin" else 1024
+                done["peak"] = usage.ru_maxrss * scale
+            else:
+                proc.wait()
+                done["end"] = time.perf_counter()
+                done["peak"] = None
+
+        waiter = threading.Thread(target=wait, daemon=True)
+        waiter.start()
+        waiter.join(timeout or None)
+        if waiter.is_alive():
+            proc.kill()
+            waiter.join()
+            raise Timeout()
+        if proc.returncode != 0:
+            stderr.seek(0)
+            err = stderr.read().decode(errors="replace").strip()
+            raise RuntimeError(f"exit {proc.returncode}: {err[-200:]}")
+        stdout.seek(0)
+        return stdout.read(), done["end"] - start, done["peak"]
+
+
+def run_one_command(cmd, input_path, repeats, timeout):
+    try:
+        out, times, peak = None, [], None
+        for _ in range(repeats):
+            out, elapsed, peak_i = run_command(cmd, input_path, timeout)
+            times.append(elapsed)
+            if peak_i is not None:
+                peak = max(peak or 0, peak_i)
+    except Timeout:
+        return None, {"status": "timeout"}
+    except Exception as exc:
+        return None, {"status": f"error: {type(exc).__name__}: {exc}"}
+    return out, {"status": "ok", "median_s": statistics.median(times),
+                 "best_s": min(times), "peak_bytes": peak,
+                 "peak_status": "ok" if peak is not None else "-"}
+
+
+def make_command_input(spec, n, seed):
+    """Write one input for command mode to a temporary file; return (path, data)."""
+    if re.fullmatch(r"\S+\.py:\w+", spec):
+        data = load(spec)(n, seed)
+        if isinstance(data, str):
+            data = data.encode()
+    else:
+        cmd = spec.replace("{n}", str(n)).replace("{seed}", str(seed))
+        done = subprocess.run(cmd, shell=True, capture_output=True)
+        if done.returncode != 0:
+            raise SystemExit(f"input command failed: {cmd}\n"
+                             f"{done.stderr.decode(errors='replace')[-500:]}")
+        data = done.stdout
+    fd, path = tempfile.mkstemp(prefix="compare_input_")
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
+    return path, data
+
+
 def default_equal(a, b):
     try:
         return bool(a == b)
@@ -180,10 +279,16 @@ def main():
         description="Compare a baseline and a candidate implementation.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--baseline", required=True, help="file.py:function")
-    parser.add_argument("--candidate", required=True, help="file.py:function")
+    parser.add_argument("--cmd", action="store_true",
+                        help="compare two shell commands (any language) that read "
+                             "stdin and write stdout, instead of Python functions")
+    parser.add_argument("--baseline", required=True,
+                        help="file.py:function, or a shell command with --cmd")
+    parser.add_argument("--candidate", required=True,
+                        help="file.py:function, or a shell command with --cmd")
     parser.add_argument("--inputs", required=True,
-                        help="file.py:function with signature make_input(n, seed)")
+                        help="file.py:function with signature make_input(n, seed); "
+                             "with --cmd also a command using {n} and {seed}")
     parser.add_argument("--sizes", required=True,
                         help="comma-separated input sizes, e.g. 0,1,100,10000")
     parser.add_argument("--check",
@@ -197,23 +302,47 @@ def main():
     parser.add_argument("--json", help="also write the results to this JSON file")
     args = parser.parse_args()
 
-    baseline = load(args.baseline)
-    candidate = load(args.candidate)
-    make_input = load(args.inputs)
+    if args.cmd:
+        baseline, candidate, make_input = args.baseline, args.candidate, None
+    else:
+        baseline = load(args.baseline)
+        candidate = load(args.candidate)
+        make_input = load(args.inputs)
     check = load(args.check) if args.check else None
     sizes = [int(s) for s in args.sizes.split(",") if s.strip()]
+
+    floor = None
+    if args.cmd:
+        fd, empty = tempfile.mkstemp(prefix="compare_input_")
+        os.close(fd)
+        try:
+            floor = run_command(":", empty, args.timeout)[2]
+        finally:
+            os.remove(empty)
 
     rows = []
     failed = False
     for n in sizes:
-        inp = make_input(n, args.seed)
-        base_out, base = run_one(baseline, inp, args.repeats, args.timeout)
-        cand_out, cand = run_one(candidate, inp, args.repeats, args.timeout)
+        if args.cmd:
+            path, inp = make_command_input(args.inputs, n, args.seed)
+            try:
+                base_out, base = run_one_command(baseline, path, args.repeats,
+                                                 args.timeout)
+                cand_out, cand = run_one_command(candidate, path, args.repeats,
+                                                 args.timeout)
+            finally:
+                os.remove(path)
+        else:
+            inp = make_input(n, args.seed)
+            base_out, base = run_one(baseline, inp, args.repeats, args.timeout)
+            cand_out, cand = run_one(candidate, inp, args.repeats, args.timeout)
 
         if base["status"] == "ok" and cand["status"] == "ok":
             try:
                 if check:
                     agree = bool(check(copy.deepcopy(inp), base_out, cand_out))
+                elif args.cmd:
+                    agree = base_out == cand_out
                 else:
                     agree = default_equal(base_out, cand_out)
                 outputs = "agree" if agree else "DISAGREE"
@@ -252,12 +381,21 @@ def main():
         speed = f"{r['speedup']:.3g}x" if r["speedup"] else "-"
         print(f"| {r['n']} | {time_cell(b)} | {time_cell(c)} | {speed} | "
               f"{peak_cell(b)} | {peak_cell(c)} | {r['outputs']} |")
-    print(f"\nrepeats={args.repeats} seed={args.seed} python={sys.version.split()[0]}"
-          "  speedup = baseline median / candidate median")
+    if args.cmd:
+        print(f"\nrepeats={args.repeats} seed={args.seed} mode=command"
+              "  speedup = baseline median / candidate median"
+              "  peak = maximum resident set size; times include process start-up")
+        if floor is not None:
+            print(f"peak floor (an empty command): {fmt_bytes(floor)}; "
+                  "peaks at this level only say the program used no more")
+    else:
+        print(f"\nrepeats={args.repeats} seed={args.seed} python={sys.version.split()[0]}"
+              "  speedup = baseline median / candidate median")
 
     if args.json:
         with open(args.json, "w") as fh:
-            json.dump({"repeats": args.repeats, "seed": args.seed, "rows": rows},
+            json.dump({"repeats": args.repeats, "seed": args.seed,
+                       "mode": "command" if args.cmd else "python", "rows": rows},
                       fh, indent=2)
 
     sys.exit(1 if failed else 0)
