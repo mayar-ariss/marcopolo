@@ -34,7 +34,10 @@ a research area.
 3. **Baseline.** Name the 2-3 conventional solutions and the assumption each
    one rests on. These are the comparison point, not the answer. Use the
    strongest standard version of each: an established library or a tuned
-   implementation, not a naive one written for the comparison.
+   implementation, not a naive one written for the comparison. If an idea
+   is itself a standard technique for this kind of problem (an index, a
+   cache, a well-known library or algorithm), it belongs here as a
+   baseline, not among the candidates in step 5.
 4. **Prior work.** Search the literature if tools allow. For each direction
    under consideration, name the closest existing work. If no search was
    possible, say so and treat every novelty claim as unchecked. Then decide
@@ -59,7 +62,9 @@ a research area.
    above the noise floor: run the baseline against itself in the harness
    and treat any speedup within that spread as a tie. Do not change these
    after seeing results. If a change is unavoidable, report what changed
-   and why.
+   and why. Save these criteria to a file in the working directory, for
+   example `PRECOMMIT.md`, before the first probe in step 7 runs. If
+   anything was timed before that, say so in the report.
 7. **Probe and select.** Prototype the two or three most promising
    candidates with minimal code on small inputs: a few dozen lines and a
    run of seconds each, not full implementations. Run each probe at two or
@@ -94,7 +99,14 @@ a research area.
 11. **Report.** State what is different, how it measured against the
     pre-committed criteria, where it breaks, what it costs in
     maintainability, how it relates to prior work, and what the critique
-    found.
+    found. End with this block, filled in from the measurements:
+
+        Verdict: win | conditional win | no win
+        Against: <strongest baseline>, <metric> at <size>
+        Result: <measured difference, e.g. 3.2x faster>
+        Loses when: <inputs or sizes where it is worse, or "none found">
+        Cost: <memory, code size, dependencies, preconditions>
+        Use: <the candidate | the baseline | the candidate when ...>
 
 ## Harness
 
