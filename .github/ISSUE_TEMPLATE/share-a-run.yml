@@ -1,0 +1,38 @@
+name: Share a run
+description: Post a marcopolo report, whatever the verdict.
+title: "Run: "
+body:
+  - type: input
+    id: problem
+    attributes:
+      label: Problem
+      description: One line on what was being solved.
+    validations:
+      required: true
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Verdict
+      options:
+        - win
+        - conditional win
+        - no win
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and model
+      placeholder: Claude Code with Claude Opus, Cursor, Codex...
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Paste the report, including the verdict block and the harness table.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything that surprised you
