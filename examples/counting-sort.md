@@ -193,6 +193,16 @@ the sense step 10 asks for. It found:
 - **To win generally:** a cheap way to detect the key range and existing
   order before committing to counting, such as sampling a prefix.
 
+```
+Verdict: conditional win
+Against: sorted() (Timsort), median time at n = 1,000,000
+Result: 3.2x faster on keys in [0, 1000)
+Loses when: keys almost all distinct (0.60x), all elements equal (0.23x), n of 1,000 or less
+Cost: about 10 lines; elements must be ints
+Use: sorted() by default; the candidate for small-range int keys with many repeats,
+     unordered input and n of about 10,000 or more
+```
+
 ## Process note
 
 The criteria in step 6 were written down after the probes in step 7 and
