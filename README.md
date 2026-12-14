@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" width="140" alt="A hand reaching up out of the water as it goes under"></p>
+
 # marcopolo
 
 [![checks](https://github.com/mayar-ariss/marcopolo/actions/workflows/checks.yml/badge.svg)](https://github.com/mayar-ariss/marcopolo/actions/workflows/checks.yml)
