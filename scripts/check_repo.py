@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Repository checks run by CI: manifests, eval files, the compact rules and the harness."""
-import json, pathlib, re, subprocess, sys, tempfile
+import json, pathlib, re, shlex, subprocess, sys, tempfile
 
 import yaml
 
@@ -43,6 +43,26 @@ with tempfile.TemporaryDirectory() as tmp:
                            cwd=t, stdout=subprocess.DEVNULL)
     if wrong.returncode != 1:
         errors.append("compare.py did not report a candidate whose outputs disagree")
+
+    # Command mode: two programs that read stdin and write stdout.
+    py = shlex.quote(sys.executable)
+    (t / "sort_cmd.py").write_text(
+        "import sys\nxs = sorted(int(x) for x in sys.stdin.read().split())\n"
+        "sys.stdout.write(''.join(f'{x}\\n' for x in xs))\n")
+    (t / "cat_cmd.py").write_text("import sys\nsys.stdout.write(sys.stdin.read())\n")
+    (t / "gen_cmd.py").write_text(
+        "import random, sys\nn, seed = int(sys.argv[1]), int(sys.argv[2])\n"
+        "r = random.Random(seed)\nsys.stdout.write(''.join(f'{r.randrange(100)}\\n' for _ in range(n)))\n")
+    cmd_common = ["--cmd", "--inputs", f"{py} gen_cmd.py {{n}} {{seed}}", "--sizes", "0,1,100,1000", "--repeats", "2"]
+    same = subprocess.run([sys.executable, harness, "--baseline", f"{py} sort_cmd.py",
+                           "--candidate", f"{py} sort_cmd.py", *cmd_common], cwd=t)
+    if same.returncode != 0:
+        errors.append("compare.py --cmd failed on a candidate identical to the baseline")
+    wrong = subprocess.run([sys.executable, harness, "--baseline", f"{py} sort_cmd.py",
+                            "--candidate", f"{py} cat_cmd.py", *cmd_common],
+                           cwd=t, stdout=subprocess.DEVNULL)
+    if wrong.returncode != 1:
+        errors.append("compare.py --cmd did not report a candidate whose outputs disagree")
 
 if errors:
     print("\n".join(errors))
