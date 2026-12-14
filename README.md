@@ -20,6 +20,18 @@ The task: sort a million small integers in Python. The baseline: `sorted()`, Tim
 
 **Verdict: a conditional win.** It kept `sorted()` as the default and said exactly when counting pays: integer keys from a small range, input not already ordered, and at least about 10,000 elements. The critique found that the candidate merged `1` and `1.0`, and the report owns up to a slip in its own process. The full run, with every measurement, is in [`examples/counting-sort.md`](examples/counting-sort.md).
 
+### A second run: an outright win
+
+The task: check which of a batch of 21-letter DNA queries occur in a 5-million-letter sequence. The baselines: `q in text` for each query, and a Python set of every 21-letter slice. marcopolo packed each window into one integer with NumPy, sorted once, and answered queries by binary search:
+
+| Queries in the batch | Packed index against `q in text` | Against the set index |
+|---|---|---|
+| 1,000 | **31.8x faster** | **9.65x faster** |
+| 10,000 | **351x faster** | **9.78x faster** |
+| 24 or fewer | same speed (switches to `q in text`) | |
+
+**Verdict: a win.** Outputs matched the baseline on every input tested, including a 3,000-case fuzz by the independent critique. The critique also found that the set index, a stronger baseline than the one first chosen, was missing, and that small batches lost. Both are fixed and reported, along with the cost: about 86 MiB of memory per 5 million letters. The full run is in [examples/kmer-lookup.md](examples/kmer-lookup.md).
+
 ## How a run goes
 
 1. **Constraints:** what the solution must do, stripped of habit.
