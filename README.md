@@ -118,14 +118,16 @@ process on its own:
 - `commands/`: the two Claude Code commands.
 - `scripts/compare.py`: benchmark harness that runs a baseline and a
   candidate over a range of input sizes and reports time, peak memory,
-  speedup, and whether the outputs agree. Standard library only; run
+  speedup, and whether the outputs agree. It times Python functions, or,
+  with `--cmd`, programs in any language that read stdin and write stdout
+  (Rust, Go, C++, JavaScript...). Standard library only; run
   `python scripts/compare.py --help` for options.
 - `references/operators.md`: ways to break an assumption, each with an
   established example and its risks.
 - `references/transfers.md`: structures from other fields that have working
   implementations, with costs, plus transfers that do not hold up.
 - `examples/`: worked runs, including the measurements; `assets/` holds the
-  README chart.
+  README charts and the logo.
 - `scripts/check_repo.py`: the checks GitHub Actions runs on every push:
   manifests, eval files, the compact rules and the harness.
 - `evals/`: test cases, one folder per case: a prompt, a description of a
