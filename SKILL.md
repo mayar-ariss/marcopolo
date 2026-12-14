@@ -79,9 +79,9 @@ a research area.
    libraries and APIs. Keep the code readable.
 9. **Verify.** Compare against the baseline on correctness and on the
    pre-committed metric, including edge cases: empty input, a single
-   element, duplicates, and worst-case distributions. For Python, use the
-   harness below; for other languages, write an equivalent harness that
-   reports the same columns. If the pre-committed metric is not time or
+   element, duplicates, and worst-case distributions. Use the harness below:
+   it times Python functions directly, and programs in any other language
+   in its command mode. If the pre-committed metric is not time or
    memory (throughput under contention, error rate, latency percentiles),
    write a harness that measures that metric directly rather than
    substituting run time. If the candidate fails the pre-committed
@@ -131,6 +131,23 @@ candidate fails, times out, or disagrees with the baseline. To measure the
 noise floor for step 6, pass the baseline as both `--baseline` and
 `--candidate`. Run with `--help` for all options. Paste the table into the
 report.
+
+For programs in any other language, add `--cmd`. Each side is then a shell
+command that reads one input on stdin and writes its result to stdout, and
+`--inputs` is a command with `{n}` and `{seed}` placeholders that prints one
+input (or a Python `make_input` that returns `str` or `bytes`):
+
+    python /path/to/marcopolo/scripts/compare.py --cmd \\
+        --baseline "./baseline" \\
+        --candidate "./candidate" \\
+        --inputs "python3 gen.py {n} {seed}" \\
+        --sizes 0,1,10000,1000000
+
+Outputs agree when the bytes are equal, unless `--check` is given. Times
+include process start-up, so read the noise floor and the smallest sizes
+with that in mind, and build compiled programs with optimisations before
+timing them. The peak column is the maximum resident set size; peaks at or
+below the floor printed under the table cannot be told apart.
 
 ## Rules
 
