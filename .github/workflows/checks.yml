@@ -18,3 +18,8 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python3 scripts/check_repo.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate the Claude Code plugin
+        run: npx -y @anthropic-ai/claude-code plugin validate . --strict
