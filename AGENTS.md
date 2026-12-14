@@ -24,7 +24,9 @@ agents that read a rules file.
 2. **Constraints:** the hard ones (sizes, bounds, state, failure modes),
    separated from habits.
 3. **Baseline:** the 2-3 strongest conventional solutions and the
-   assumption each rests on. Use tuned, standard versions.
+   assumption each rests on. Use tuned, standard versions. An idea that is
+   itself a standard technique for the problem (an index, a cache, a known
+   library) is a baseline, not a candidate.
 4. **Prior work:** name the closest existing work. If the baseline is near a
    known bound or the directions are already covered, stop and deliver the
    conventional solution with the evidence.
@@ -34,7 +36,8 @@ agents that read a rules file.
 6. **Pre-commit:** before running anything, write down the metric, the sizes
    (including the real scale), the threshold for a win (above the noise
    floor: run the baseline against itself) and what rules each candidate out.
-   Do not change these after seeing results.
+   Do not change these after seeing results. Save them to a file (for
+   example `PRECOMMIT.md`) before the first probe runs.
 7. **Probe:** prototype the two or three most promising at sizes about 10x
    apart; select by measurement, not by novelty.
 8. **Build:** the selected candidate, with real libraries only.
@@ -46,7 +49,9 @@ agents that read a rules file.
     existing work that already does it. Fix or report every finding.
 11. **Report:** what is different, how it measured against the criteria,
     where it breaks, what it costs to maintain, how it relates to prior work,
-    and what the critique found.
+    and what the critique found. End with a block: Verdict (win,
+    conditional win or no win), Against (baseline, metric, size), Result,
+    Loses when, Cost, Use.
 
 ## Rules
 
