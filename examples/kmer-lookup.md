@@ -302,6 +302,16 @@ so rows below `M = 100` only show the cost of that build):
   not change, so each batch costs milliseconds; support other `k` up to 32
   (64-bit codes) and lowercase letters as codes of their own.
 
+```
+Verdict: win
+Against: a set of every 21-letter slice, median time per batch at M = 1,000
+Result: 9.65x faster (31.8x faster than q in text per query)
+Loses when: 25 queries, just above the switch (0.93x); otherwise none found
+Cost: about 86 MiB per 5 million letters, about 50 lines of NumPy, fixed k = 21;
+      the speedup needs uppercase ACGT queries and ASCII text
+Use: the candidate; it scans per query by itself for 24 queries or fewer
+```
+
 ## Process note
 
 The probes in step 7, including an exploratory comparison of per-query
