@@ -1,0 +1,26 @@
+name: Wrong verdict
+description: A run reached a verdict that its measurements do not support.
+title: "Wrong verdict: "
+body:
+  - type: textarea
+    id: conclusion
+    attributes:
+      label: What the report concluded
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is wrong
+      description: For example a weak or misconfigured baseline, a flawed measurement, numbers that did not come from a run, or a skipped step.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: The report, or the relevant part
+      render: markdown
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and model
