@@ -24,6 +24,8 @@ The task: sort a million small integers in Python. The baseline: `sorted()`, Tim
 
 The task: check which of a batch of 21-letter DNA queries occur in a 5-million-letter sequence. The baselines: `q in text` for each query, and a Python set of every 21-letter slice. marcopolo packed each window into one integer with NumPy, sorted once, and answered queries by binary search:
 
+![Time per batch against the number of queries, log scales: per-query search grows from 10 ms to 58 s, the set index stays at about 1.5 s, and the packed index matches per-query search up to 24 queries and then stays at about 0.15 s](assets/kmer-lookup.svg)
+
 | Queries in the batch | Packed index against `q in text` | Against the set index |
 |---|---|---|
 | 1,000 | **31.8x faster** | **9.65x faster** |
