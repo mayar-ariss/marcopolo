@@ -10,7 +10,7 @@
   "homepage": "https://github.com/mayar-ariss/marcopolo",
   "repository": "https://github.com/mayar-ariss/marcopolo",
   "license": "MIT",
-  "icon": "./assets/logo.svg",
+  "icon": "./assets/icon.svg",
   "documentationUrl": "https://github.com/mayar-ariss/marcopolo#readme",
   "supportUrl": "https://github.com/mayar-ariss/marcopolo/issues",
   "keywords": ["design", "algorithms", "architecture", "research", "benchmarking", "first-principles"]
