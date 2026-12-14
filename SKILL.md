@@ -64,7 +64,9 @@ a research area.
    after seeing results. If a change is unavoidable, report what changed
    and why. Save these criteria to a file in the working directory, for
    example `PRECOMMIT.md`, before the first probe in step 7 runs. If
-   anything was timed before that, say so in the report.
+   anything was timed before that, say so in the report. Installed as a
+   Claude Code plugin, marcopolo blocks harness runs that compare a candidate
+   with the baseline until that file exists; noise-floor runs are allowed.
 7. **Probe and select.** Prototype the two or three most promising
    candidates with minimal code on small inputs: a few dozen lines and a
    run of seconds each, not full implementations. Run each probe at two or
@@ -93,8 +95,10 @@ a research area.
     the pre-committed criteria, the candidate and baseline code, and the
     measurements, and ask for failing inputs, flawed measurements, a
     baseline that was weakened or misconfigured, and existing work that
-    already does the same thing. Use a separate agent if one is available;
-    otherwise do a separate pass that rereads only those materials. Fix or
+    already does the same thing. Installed as a Claude Code plugin,
+    marcopolo includes a `critic` agent for this: hand it those materials
+    and nothing else. Otherwise use another separate agent if one is
+    available, or do a separate pass that rereads only those materials. Fix or
     report every finding.
 11. **Report.** State what is different, how it measured against the
     pre-committed criteria, where it breaks, what it costs in
@@ -115,9 +119,11 @@ over a range of input sizes and reports median and best time, peak memory,
 speedup, and whether the outputs agree. Run it from the directory that holds
 the solution files, giving the script's full path inside this skill's
 folder, since the `file.py:function` arguments are resolved relative to the
-current directory:
+current directory. Installed as a Claude Code plugin, the path in the
+commands below is filled in; otherwise replace `${CLAUDE_PLUGIN_ROOT}` with
+this skill's folder:
 
-    python /path/to/marcopolo/scripts/compare.py \
+    python ${CLAUDE_PLUGIN_ROOT}/scripts/compare.py \
         --baseline baseline.py:solve \
         --candidate candidate.py:solve \
         --inputs gen.py:make_input \
@@ -137,7 +143,7 @@ command that reads one input on stdin and writes its result to stdout, and
 `--inputs` is a command with `{n}` and `{seed}` placeholders that prints one
 input (or a Python `make_input` that returns `str` or `bytes`):
 
-    python /path/to/marcopolo/scripts/compare.py --cmd \\
+    python ${CLAUDE_PLUGIN_ROOT}/scripts/compare.py --cmd \\
         --baseline "./baseline" \\
         --candidate "./candidate" \\
         --inputs "python3 gen.py {n} {seed}" \\
