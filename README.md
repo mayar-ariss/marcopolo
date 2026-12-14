@@ -40,7 +40,16 @@ The task: check which of a batch of 21-letter DNA queries occur in a 5-million-l
 4. **Candidates:** alternatives that each break a different assumption.
 5. **Pre-commit:** win, conditional-win and failure criteria, written down before any run.
 6. **Probe, build, verify:** the most promising candidate built and benchmarked against the baseline on fresh inputs.
-7. **Critique and report:** an independent review, then a verdict that includes what failed.
+7. **Critique and report:** an independent review, then a report that includes what failed and ends with a fixed verdict block:
+
+```
+Verdict: win | conditional win | no win
+Against: <strongest baseline>, <metric> at <size>
+Result: <measured difference>
+Loses when: <where it is worse, or "none found">
+Cost: <memory, code size, dependencies, preconditions>
+Use: <the candidate | the baseline | the candidate when ...>
+```
 
 ## Install
 
@@ -137,3 +146,7 @@ each case with and without the skill and reports the difference. The
 engineering cases write and run code, so they take longer than a chat; runs
 and judge calls use your Claude credentials, and `--max-cost-usd` sets a
 ceiling.
+
+## Share a run
+
+Post a report, whatever its verdict, with the [Share a run](https://github.com/mayar-ariss/marcopolo/issues/new?template=share-a-run.yml) issue form. If a run reached a verdict its measurements do not support, use [Wrong verdict](https://github.com/mayar-ariss/marcopolo/issues/new?template=wrong-verdict.yml). Questions go to [Discussions](https://github.com/mayar-ariss/marcopolo/discussions).
