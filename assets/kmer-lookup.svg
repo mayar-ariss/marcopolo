@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" height="300" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="700" height="300" fill="#fff"/>
+<text x="70" y="22" font-size="14">Batch k-mer lookup: the packed index stays flat while per-query search grows</text>
+<path d="M70 40V240H520" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="62" y="244.0" text-anchor="end">10 ms</text>
+<line x1="66" y1="240.0" x2="70" y2="240.0" stroke="#000" stroke-width="0.8"/>
+<text x="62" y="194.0" text-anchor="end">0.1 s</text>
+<line x1="66" y1="190.0" x2="70" y2="190.0" stroke="#000" stroke-width="0.8"/>
+<text x="62" y="144.0" text-anchor="end">1 s</text>
+<line x1="66" y1="140.0" x2="70" y2="140.0" stroke="#000" stroke-width="0.8"/>
+<text x="62" y="94.0" text-anchor="end">10 s</text>
+<line x1="66" y1="90.0" x2="70" y2="90.0" stroke="#000" stroke-width="0.8"/>
+<text x="62" y="55.1" text-anchor="end">1 min</text>
+<line x1="66" y1="51.1" x2="70" y2="51.1" stroke="#000" stroke-width="0.8"/>
+<text x="70.0" y="256" text-anchor="middle">1</text>
+<line x1="70.0" y1="240" x2="70.0" y2="244" stroke="#000" stroke-width="0.8"/>
+<text x="182.5" y="256" text-anchor="middle">10</text>
+<line x1="182.5" y1="240" x2="182.5" y2="244" stroke="#000" stroke-width="0.8"/>
+<text x="295.0" y="256" text-anchor="middle">100</text>
+<line x1="295.0" y1="240" x2="295.0" y2="244" stroke="#000" stroke-width="0.8"/>
+<text x="407.5" y="256" text-anchor="middle">1,000</text>
+<line x1="407.5" y1="240" x2="407.5" y2="244" stroke="#000" stroke-width="0.8"/>
+<text x="520.0" y="256" text-anchor="middle">10,000</text>
+<line x1="520.0" y1="240" x2="520.0" y2="244" stroke="#000" stroke-width="0.8"/>
+<text x="295" y="276" text-anchor="middle">Queries in the batch (5,000,000-letter sequence)</text>
+<text x="18" y="140" text-anchor="middle" transform="rotate(-90 18 140)">Time per batch</text>
+<line x1="226.3" y1="50" x2="226.3" y2="240" stroke="#999" stroke-width="0.8" stroke-dasharray="3 3"/>
+<text x="220.3" y="52" text-anchor="end" font-size="11" fill="#555">scans per query</text>
+<text x="232.3" y="52" font-size="11" fill="#555">builds the index</text>
+<polyline points="70.0,131.1 182.5,132.7 295.0,132.1 407.5,130.7 520.0,129.8" fill="none" stroke="#bbb" stroke-width="1.5"/>
+<circle cx="70.0" cy="131.1" r="2.6" fill="#bbb"/>
+<circle cx="182.5" cy="132.7" r="2.6" fill="#bbb"/>
+<circle cx="295.0" cy="132.1" r="2.6" fill="#bbb"/>
+<circle cx="407.5" cy="130.7" r="2.6" fill="#bbb"/>
+<circle cx="520.0" cy="129.8" r="2.6" fill="#bbb"/>
+<polyline points="70.0,239.6 182.5,200.6 225.3,185.7 227.3,182.6 295.0,152.4 407.5,101.9 520.0,51.8" fill="none" stroke="#555" stroke-width="1.5"/>
+<circle cx="70.0" cy="239.6" r="2.6" fill="#555"/>
+<circle cx="182.5" cy="200.6" r="2.6" fill="#555"/>
+<circle cx="225.3" cy="185.7" r="2.6" fill="#555"/>
+<circle cx="227.3" cy="182.6" r="2.6" fill="#555"/>
+<circle cx="295.0" cy="152.4" r="2.6" fill="#555"/>
+<circle cx="407.5" cy="101.9" r="2.6" fill="#555"/>
+<circle cx="520.0" cy="51.8" r="2.6" fill="#555"/>
+<polyline points="70.0,239.7 182.5,200.6 225.3,185.7 227.3,180.9 295.0,184.1 407.5,177.1 520.0,179.1" fill="none" stroke="#c00" stroke-width="2.2"/>
+<circle cx="70.0" cy="239.7" r="2.6" fill="#c00"/>
+<circle cx="182.5" cy="200.6" r="2.6" fill="#c00"/>
+<circle cx="225.3" cy="185.7" r="2.6" fill="#c00"/>
+<circle cx="227.3" cy="180.9" r="2.6" fill="#c00"/>
+<circle cx="295.0" cy="184.1" r="2.6" fill="#c00"/>
+<circle cx="407.5" cy="177.1" r="2.6" fill="#c00"/>
+<circle cx="520.0" cy="179.1" r="2.6" fill="#c00"/>
+<text x="530" y="55.8" fill="#555">q in text, per query: 58 s</text>
+<text x="530" y="133.8" fill="#888">set of all 21-letter slices: 1.6 s</text>
+<text x="530" y="173.1" fill="#c00" font-weight="bold">packed index: 0.17 s</text>
+<text x="530" y="188.1" fill="#c00" font-size="11">at 10,000: 351x and 9.8x faster</text>
+</svg>
