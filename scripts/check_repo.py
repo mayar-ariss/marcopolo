@@ -7,7 +7,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 errors = []
 
-for path in (ROOT / ".claude-plugin").glob("*.json"):
+for path in [*(ROOT / ".claude-plugin").glob("*.json"), ROOT / "hooks/hooks.json"]:
     try:
         json.loads(path.read_text())
     except ValueError as e:
@@ -63,6 +63,24 @@ with tempfile.TemporaryDirectory() as tmp:
                            cwd=t, stdout=subprocess.DEVNULL)
     if wrong.returncode != 1:
         errors.append("compare.py --cmd did not report a candidate whose outputs disagree")
+
+    # The pre-commit guard: blocks a candidate run without PRECOMMIT.md,
+    # allows noise-floor runs and unrelated commands.
+    guard = str(ROOT / "scripts/precommit_guard.py")
+    def guard_exit(command):
+        event = json.dumps({"tool_input": {"command": command}, "cwd": str(t)})
+        return subprocess.run([sys.executable, guard], input=event, text=True,
+                              capture_output=True).returncode
+    run = "python compare.py --baseline base.py:solve --candidate {} --inputs gen.py:make_input --sizes 1"
+    if guard_exit("ls -la") != 0:
+        errors.append("precommit_guard.py blocked an unrelated command")
+    if guard_exit(run.format("base.py:solve")) != 0:
+        errors.append("precommit_guard.py blocked a noise-floor run")
+    if guard_exit(run.format("wrong.py:solve")) != 2:
+        errors.append("precommit_guard.py allowed a candidate run without PRECOMMIT.md")
+    (t / "PRECOMMIT.md").write_text("criteria\n")
+    if guard_exit(run.format("wrong.py:solve")) != 0:
+        errors.append("precommit_guard.py blocked a candidate run with PRECOMMIT.md")
 
 if errors:
     print("\n".join(errors))
