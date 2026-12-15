@@ -8,7 +8,9 @@
 
 Ask a coding agent for a "novel" approach and it will give you one, whether or not it works. marcopolo makes the alternative earn its place. It reduces the problem to its hard constraints, names the conventional solutions and the assumptions they rest on, and generates alternatives that each break a different assumption. It fixes what counts as a win before running anything, measures the candidates against the strongest conventional solution, and puts the winner through an independent critique. If no alternative wins, it says so and delivers the conventional solution.
 
-## One run, start to finish
+## Two runs, start to finish
+
+### A conditional win
 
 The task: sort a million small integers in Python. The baseline: `sorted()`, Timsort in C, the strongest standard choice. marcopolo tried three alternatives, dropped radix sort at the probe, and built a counting sort:
 
@@ -22,7 +24,7 @@ The task: sort a million small integers in Python. The baseline: `sorted()`, Tim
 
 **Verdict: a conditional win.** It kept `sorted()` as the default and said exactly when counting pays: integer keys from a small range, input not already ordered, and at least about 10,000 elements. The critique found that the candidate merged `1` and `1.0`, and the report owns up to a slip in its own process. The full run, with every measurement, is in [`examples/counting-sort.md`](examples/counting-sort.md).
 
-### A second run: an outright win
+### An outright win
 
 The task: check which of a batch of 21-letter DNA queries occur in a 5-million-letter sequence. The baselines: `q in text` for each query, and a Python set of every 21-letter slice. marcopolo packed each window into one integer with NumPy, sorted once, and answered queries by binary search:
 
@@ -67,8 +69,11 @@ Use: <the candidate | the baseline | the candidate when ...>
 
 or from your shell:
 
-    claude plugin marketplace add mayar-ariss/marcopolo
-    claude plugin install marcopolo@marcopolo
+    claude plugin install marcopolo --marketplace mayar-ariss/marcopolo
+
+On Claude Code versions before 2.1.292, add the marketplace first:
+`claude plugin marketplace add mayar-ariss/marcopolo`, then
+`claude plugin install marcopolo@marcopolo`.
 
 **Codex, Cursor, Copilot and other agents that read a rules file**: copy
 [`AGENTS.md`](AGENTS.md), the compact version of the skill, into your
@@ -107,8 +112,8 @@ process on its own:
 
 | Command | What it does |
 |---|---|
-| `/marcopolo-critique <target>` | Tries to break an existing design, diff or result, as the skill's independent critique: failing inputs, flawed measurements, a weakened baseline, existing work that already does it. |
-| `/marcopolo-bench <baseline> <candidate> <inputs>` | Benchmarks a candidate against a baseline with `scripts/compare.py`: criteria first, then the noise floor, the table and a verdict. |
+| `/marcopolo:critique <target>` | Tries to break an existing design, diff or result, as the skill's independent critique, by handing it to the `critic` agent: failing inputs, flawed measurements, a weak baseline, existing work that already does it, and unreported costs. |
+| `/marcopolo:bench <baseline> <candidate> <inputs>` | Benchmarks a candidate against a baseline with `scripts/compare.py`, in Python or, with `--cmd`, any language: criteria written to `PRECOMMIT.md` first, then the noise floor, the table and the verdict block. |
 
 ## Files
 
