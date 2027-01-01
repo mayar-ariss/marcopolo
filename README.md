@@ -153,14 +153,22 @@ technique (order-preserving deduplication), a research-mode run that must
 separate verified from unverified results (distinct counting with less memory
 than HyperLogLog), and a routine request that should not trigger the skill.
 Checks that can be stated as a pattern are regex graders; judgements go to a
-judge model that reads only the final reply. Each case also records whether
-the skill was invoked.
+judge model that reads only the final reply. Each case also checks whether the
+skill was invoked: it should be in every case except the routine request.
 
-Run the suite from the repository root with `claude plugin eval .`. It runs
-each case with and without the skill and reports the difference. The
-engineering cases write and run code, so they take longer than a chat; runs
-and judge calls use your Claude credentials, and `--max-cost-usd` sets a
-ceiling.
+Run the suite from the repository root:
+
+```
+claude plugin eval . --allow-tools Bash Write Edit WebSearch WebFetch \
+    "WebFetch(domain:pypi.org)" "WebFetch(domain:files.pythonhosted.org)"
+```
+
+It runs each case with and without the skill and reports the difference. The
+tools must be granted: without them the cases cannot run code or search, and
+the scores mean little. The two domains let a run install packages with pip.
+Shell commands run in a sandbox, which needs WSL2 on Windows, and `bubblewrap`
+and `socat` on Linux. Runs and judge calls use your Claude credentials, and
+`--max-cost-usd` sets a ceiling.
 
 ## Share a run
 
