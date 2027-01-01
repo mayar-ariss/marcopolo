@@ -146,29 +146,40 @@ process on its own:
 ## Evals
 
 `evals/` holds test cases for the claims above: a problem where the
-conventional solution should win (membership tests against a Python set), a
-design problem that needs distinct candidates and criteria fixed in advance
-(a multi-tenant rate limiter), a request for a "novel" version of a textbook
-technique (order-preserving deduplication), a research-mode run that must
-separate verified from unverified results (distinct counting with less memory
-than HyperLogLog), and a routine request that should not trigger the skill.
-Checks that can be stated as a pattern are regex graders; judgements go to a
-judge model that reads only the final reply. Each case also checks whether the
-skill was invoked: it should be in every case except the routine request.
+conventional solution should win (membership tests against a Python set, with
+compiled extensions ruled out), a design problem that needs distinct candidates
+and criteria fixed in advance (a multi-tenant rate limiter), a request for a
+"novel" version of a textbook technique (order-preserving deduplication), a
+research-mode run that must separate verified from unverified results (distinct
+counting with less memory than HyperLogLog), and a routine request that should
+not trigger the skill. Checks that can be stated as a pattern are regex
+graders; judgements go to a judge model that reads only the final reply. Each
+case also checks whether the skill was invoked: it should be in every case
+except the routine request. Graders that look for marcopolo's own wording, such
+as the verdict block, are reported but not scored in the comparison.
 
 Run the suite from the repository root:
 
 ```
 claude plugin eval . --allow-tools Bash Write Edit WebSearch WebFetch \
-    "WebFetch(domain:pypi.org)" "WebFetch(domain:files.pythonhosted.org)"
+    "WebFetch(domain:pypi.org)" "WebFetch(domain:files.pythonhosted.org)" \
+    --no-publish
 ```
 
 It runs each case with and without the skill and reports the difference. The
 tools must be granted: without them the cases cannot run code or search, and
 the scores mean little. The two domains let a run install packages with pip.
+`--no-publish` keeps the report on your machine. Runs and judge calls use your
+Claude credentials, and `--max-cost-usd` sets a ceiling.
+
 Shell commands run in a sandbox, which needs WSL2 on Windows, and `bubblewrap`
-and `socat` on Linux. Runs and judge calls use your Claude credentials, and
-`--max-cost-usd` sets a ceiling.
+and `socat` on Linux and WSL2. Two problems can come up on WSL2:
+
+- If `/tmp` is read-only for Bash, run `mkdir -p ~/evtmp` and put
+  `TMPDIR=~/evtmp` before the command.
+- If `~/.docker/contexts` is a symlink, as it can be with Docker Desktop, every
+  run is refused and scores 0. Move the link out of `~/.docker` while the evals
+  run, then put it back.
 
 ## Share a run
 
