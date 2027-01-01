@@ -18,8 +18,13 @@ Try to break the result. Look for, and test by running code where you can:
    for, caching across repeats, warm-up that favours one side, input
    generation counted in the timing, sizes far from the scale the problem
    runs at, differences inside the noise floor.
-3. **A weak baseline.** A baseline that is misconfigured, written naively for
-   the comparison, or not the strongest standard solution. If an idea treated
+3. **A weak baseline.** Start by naming the library an expert would install
+   for this problem, compiled ones included. If it is not among the baselines,
+   install it in a virtual environment in your own directory and time it
+   against the candidate; if you cannot, report it as an untested baseline.
+   Then look for a baseline that is misconfigured, written naively for the
+   comparison, a slow version of a fast library, or denied tools the
+   candidate uses (NumPy, a C extension, more threads). If an idea treated
    as a candidate is itself a standard technique for this problem, say so: it
    belongs among the baselines.
 4. **Existing work.** Libraries, algorithms or papers that already do the same
