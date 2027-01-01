@@ -10,33 +10,31 @@ Ask a coding agent for a "novel" approach and it will give you one, whether or n
 
 ## Two runs, start to finish
 
-### A conditional win
+### A win, smaller than it first looked
 
-The task: sort a million small integers in Python. The baseline: `sorted()`, Timsort in C, the strongest standard choice. marcopolo tried three alternatives, dropped radix sort at the probe, and built a counting sort:
+The task: a pipe network has 2,500 nodes and 10,000 damage scenarios, each with its own broken links. In how many scenarios is each node cut off from its source? The usual way is one search per scenario. marcopolo ran one search for all of them, with one bit per scenario on every node and link:
 
-![Speed of counting sort relative to sorted() at 1,000, 100,000 and 1,000,000 elements: up to 3.2 times faster on keys from a small range, slower on almost-distinct keys and on all-equal input](assets/counting-sort.svg)
+![Time per batch against the number of damage scenarios, log scales. At 10,000 scenarios NetworkX takes 10.9 s, batched SciPy 1.3 s, compiled union-find 274 ms, a spanning forest in C 68 ms and one shared search 23 ms. Below about 20 scenarios the union-find is fastest.](assets/damage-scenarios.svg)
 
-| Input, n = 1,000,000 | Counting sort against `sorted()` |
+| Against, at 10,000 scenarios | Speedup |
 |---|---|
-| Keys from a small range, many repeats | **3.2x faster** |
-| Keys almost all distinct | 0.60x (slower) |
-| All elements equal | 0.23x (slower) |
+| A spanning forest repaired per scenario, in C | **2.9x** |
+| Union-find, compiled with Numba | 11x |
+| SciPy, in batches | 62x |
+| NetworkX | 460x |
 
-**Verdict: a conditional win.** It kept `sorted()` as the default and said exactly when counting pays: integer keys from a small range, input not already ordered, and at least about 10,000 elements. The critique found that the candidate merged `1` and `1.0`, and the report owns up to a slip in its own process. The full run, with every measurement, is in [`examples/counting-sort.md`](examples/counting-sort.md).
+**Verdict: a win.** The first measurement said 13x, against the compiled union-find. The independent critique then wrote the stronger C baseline in the first row, so the claim is 2.9x. On a real water network, EPANET's Net6, it is 2.2x. The critique also built a network where the method is 14x slower, and the report says so. The idea comes from research on uncertain graphs and is not claimed as new. The full run is in [`examples/damage-scenarios.md`](examples/damage-scenarios.md), with the code.
 
-### An outright win
+### A no
 
-The task: check which of a batch of 21-letter DNA queries occur in a 5-million-letter sequence. The baselines: `q in text` for each query, and a Python set of every 21-letter slice. marcopolo packed each window into one integer with NumPy, sorted once, and answered queries by binary search:
+The task: sort a million integers that are all between 0 and 999. It looks made for a clever trick. marcopolo timed the baselines first and stopped there:
 
-![Time per batch against the number of queries, log scales: per-query search grows from 10 ms to 58 s, the set index stays at about 1.5 s, and the packed index matches per-query search up to 24 queries and then stays at about 0.15 s](assets/kmer-lookup.svg)
+| Baseline, n = 1,000,000 | Time |
+|---|---|
+| `sorted()` | 163 ms |
+| `np.sort`, list to array and back | **28.8 ms** |
 
-| Queries in the batch | Packed index against `q in text` | Against the set index |
-|---|---|---|
-| 1,000 | **31.8x faster** | **9.65x faster** |
-| 10,000 | **351x faster** | **9.78x faster** |
-| 24 or fewer | same speed (switches to `q in text`) | |
-
-**Verdict: a win.** Outputs matched the baseline on every input tested, including a 3,000-case fuzz by the independent critique. The critique also found that the set index, a stronger baseline than the one first chosen, was missing, and that small batches lost. Both are fixed and reported, along with the cost: about 86 MiB of memory per 5 million letters. The full run is in [examples/kmer-lookup.md](examples/kmer-lookup.md).
+**Verdict: no win.** Of `np.sort`'s time, 3.7 ms is sorting and the rest is converting between list and array, and every idea that helps is a textbook method. So it delivered `np.sort` and said when to keep `sorted()`: short lists, and lists already in order. The full run is in [`examples/counting-sort.md`](examples/counting-sort.md).
 
 ## How a run goes
 
@@ -137,8 +135,8 @@ process on its own:
   established example and its risks.
 - `references/transfers.md`: structures from other fields that have working
   implementations, with costs, plus transfers that do not hold up.
-- `examples/`: worked runs, including the measurements; `assets/` holds the
-  README charts and the logo.
+- `examples/`: worked runs, including the measurements and the code to repeat
+  them; `assets/` holds the README chart and the logo.
 - `scripts/check_repo.py`: the checks GitHub Actions runs on every push:
   manifests, eval files, the compact rules and the harness.
 - `evals/`: test cases, one folder per case: a prompt, a description of a
