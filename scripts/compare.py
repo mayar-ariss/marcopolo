@@ -153,14 +153,27 @@ def measure(fn, inp, repeats, timeout):
     return result, times, peak
 
 
+def kill_tree(proc):
+    """Kill a command and everything it started. Killing the shell alone would
+    leave its children running, where they would slow down later timings."""
+    if hasattr(os, "killpg"):
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    else:
+        proc.kill()
+
+
 def run_command(cmd, input_path, timeout):
     """Run a shell command with input_path on stdin. Returns (stdout bytes,
     seconds, peak RSS in bytes or None). Raises Timeout or RuntimeError."""
     with open(input_path, "rb") as stdin, tempfile.TemporaryFile() as stdout, \
             tempfile.TemporaryFile() as stderr:
         start = time.perf_counter()
+        # Its own session (Unix), so that kill_tree can reach its children.
         proc = subprocess.Popen(cmd, shell=True, stdin=stdin, stdout=stdout,
-                                stderr=stderr)
+                                stderr=stderr, start_new_session=True)
         done = {}
 
         def wait():
@@ -178,9 +191,13 @@ def run_command(cmd, input_path, timeout):
 
         waiter = threading.Thread(target=wait, daemon=True)
         waiter.start()
-        waiter.join(timeout or None)
+        try:
+            waiter.join(timeout or None)
+        except BaseException:  # interrupted: do not leave the command running
+            kill_tree(proc)
+            raise
         if waiter.is_alive():
-            proc.kill()
+            kill_tree(proc)
             waiter.join()
             raise Timeout()
         if proc.returncode != 0:
@@ -313,6 +330,9 @@ def main():
 
     floor = None
     if args.cmd:
+        # Commands run in their own session, so a signal sent to the harness
+        # does not reach them: turn SIGTERM into an exit that cleans up.
+        signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(143))
         fd, empty = tempfile.mkstemp(prefix="compare_input_")
         os.close(fd)
         try:
