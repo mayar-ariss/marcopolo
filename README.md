@@ -6,7 +6,7 @@
 
 **Goes off the map. Comes back only with designs that beat the baseline, or tells you there weren't any.**
 
-Ask a coding agent for a "novel" approach and it will give you one, whether or not it works. marcopolo makes the alternative earn its place. It reduces the problem to its hard constraints, names the conventional solutions and the assumptions they rest on, and generates alternatives that each break a different assumption. It fixes what counts as a win before running anything, measures the candidates against the strongest conventional solution, and puts the winner through an independent critique. If no alternative wins, it says so and delivers the conventional solution.
+Ask a coding agent for a "novel" approach and it will give you one, whether or not it works. marcopolo makes the alternative earn its place. It reduces the problem to its hard constraints, names the conventional solutions and the assumptions they rest on, and generates alternatives that each break a different assumption. It fixes what counts as a win before running any candidate, measures the candidates against the strongest conventional solution, and puts the winner through an independent critique. If no alternative wins, it says so and delivers the conventional solution.
 
 ## Two runs, start to finish
 
@@ -41,10 +41,10 @@ The task: check which of a batch of 21-letter DNA queries occur in a 5-million-l
 ## How a run goes
 
 1. **Constraints:** what the solution must do, stripped of habit.
-2. **Baseline:** the strongest conventional solution, and the assumptions it rests on.
+2. **Baseline:** the strongest conventional solutions, installable libraries included, timed before anything else, and the assumptions they rest on.
 3. **Prior work:** whether the idea already exists, and whether there is room to beat the baseline at all.
 4. **Candidates:** alternatives that each break a different assumption.
-5. **Pre-commit:** win, conditional-win and failure criteria, written down before any run.
+5. **Pre-commit:** win, conditional-win and failure criteria, written down before any candidate runs.
 6. **Probe, build, verify:** the most promising candidate built and benchmarked against the baseline on fresh inputs.
 7. **Critique and report:** an independent review, then a report that includes what failed and ends with a fixed verdict block:
 
@@ -84,8 +84,9 @@ project rule.
 
     git clone https://github.com/mayar-ariss/marcopolo ~/.claude/skills/marcopolo
 
-**claude.ai**: download this repository as a zip and upload it as a custom
-skill.
+**claude.ai**: download this repository as a zip, unpack it, rename the
+folder from `marcopolo-main` to `marcopolo`, zip that folder and upload it as
+a custom skill.
 
 `SKILL.md` follows the Agent Skills format, so other agents that read that
 format can load it from a clone of this repository.
