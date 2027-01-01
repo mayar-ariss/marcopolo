@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Repository checks run by CI: manifests, eval files, the compact rules and the harness."""
-import json, pathlib, re, shlex, subprocess, sys, tempfile
+import json, os, pathlib, re, shlex, subprocess, sys, tempfile, time
 
 import yaml
 
@@ -27,6 +27,16 @@ agents = (ROOT / "AGENTS.md").read_text()
 cursor = (ROOT / ".cursor/rules/marcopolo.mdc").read_text().split("---\n", 2)[2].lstrip("\n")
 if agents != cursor:
     errors.append(".cursor/rules/marcopolo.mdc has drifted from AGENTS.md")
+
+# claude.ai documents a limit of 200 characters for a skill's description. A
+# doubled backslash at the end of a line breaks a command when it is pasted.
+skill = (ROOT / "SKILL.md").read_text()
+description = yaml.safe_load(skill.split("---\n")[1])["description"]
+if len(description) > 200:
+    errors.append(f"SKILL.md: description is {len(description)} characters, over 200")
+for path in [ROOT / "SKILL.md", ROOT / "README.md", *(ROOT / "commands").glob("*.md")]:
+    if re.search(r"\\\\$", path.read_text(), re.M):
+        errors.append(f"{path.name}: a command line ends in two backslashes")
 
 with tempfile.TemporaryDirectory() as tmp:
     t = pathlib.Path(tmp)
@@ -64,6 +74,16 @@ with tempfile.TemporaryDirectory() as tmp:
     if wrong.returncode != 1:
         errors.append("compare.py --cmd did not report a candidate whose outputs disagree")
 
+    # A command that times out must not leave its children running.
+    if os.name == "posix":
+        late = f"cat | (sleep 3; touch {shlex.quote(str(t / 'late'))})"
+        subprocess.run([sys.executable, harness, "--cmd", "--baseline", "cat", "--candidate", late,
+                        "--inputs", f"{py} gen_cmd.py {{n}} {{seed}}", "--sizes", "1",
+                        "--repeats", "1", "--timeout", "1"], cwd=t, stdout=subprocess.DEVNULL)
+        time.sleep(3)
+        if (t / "late").exists():
+            errors.append("compare.py --cmd left a timed-out command running")
+
     # The pre-commit guard: blocks a candidate run without PRECOMMIT.md,
     # allows noise-floor runs and unrelated commands.
     guard = str(ROOT / "scripts/precommit_guard.py")
@@ -78,6 +98,13 @@ with tempfile.TemporaryDirectory() as tmp:
         errors.append("precommit_guard.py blocked a noise-floor run")
     if guard_exit(run.format("wrong.py:solve")) != 2:
         errors.append("precommit_guard.py allowed a candidate run without PRECOMMIT.md")
+    if guard_exit(run.format("base.py:solve") + " && " + run.format("wrong.py:solve")) != 2:
+        errors.append("precommit_guard.py missed a candidate run after a noise-floor run")
+    if guard_exit("python tools/compare.py --baseline main.json --candidate pr.json") != 0:
+        errors.append("precommit_guard.py blocked another project's compare.py")
+    (t / "PRECOMMIT.md").write_text("\n")
+    if guard_exit(run.format("wrong.py:solve")) != 2:
+        errors.append("precommit_guard.py accepted an empty PRECOMMIT.md")
     (t / "PRECOMMIT.md").write_text("criteria\n")
     if guard_exit(run.format("wrong.py:solve")) != 0:
         errors.append("precommit_guard.py blocked a candidate run with PRECOMMIT.md")
