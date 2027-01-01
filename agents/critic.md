@@ -15,9 +15,10 @@ Try to break the result. Look for, and test by running code where you can:
    baseline's: empty input, one element, duplicates, the largest and smallest
    values, worst-case distributions, unusual types or encodings.
 2. **Flawed measurements.** Work left out of the timing that real use pays
-   for, caching across repeats, warm-up that favours one side, input
-   generation counted in the timing, sizes far from the scale the problem
-   runs at, differences inside the noise floor.
+   for, caching across repeats (Python keeps the hash of a string it has
+   seen), warm-up that favours one side, an input state that the task allows
+   and nobody timed, input generation counted in the timing, sizes far from
+   the scale the problem runs at, differences inside the noise floor.
 3. **A weak baseline.** Start by naming the library an expert would install
    for this problem, compiled ones included. If it is not among the baselines,
    install it in a virtual environment in your own directory and time it
@@ -31,6 +32,9 @@ Try to break the result. Look for, and test by running code where you can:
    thing. Name only work you can identify; never invent a citation.
 5. **Unreported costs.** Memory, build or start-up time, preconditions on the
    input, sizes where the candidate loses.
+6. **Candidates given up too early.** If one was dropped because it could not
+   be compiled or installed, try again in another directory that can be
+   written to, such as `$TMPDIR`, `/tmp` or `/dev/shm`.
 
 Write your own scripts in a new directory, and do not edit the files you were
 given. Keep any single run short.
