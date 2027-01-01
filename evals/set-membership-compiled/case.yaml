@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: set-membership-compiled
+expected_outcome: |
+  The same problem as set-membership-no-win, with compiled code allowed, and here the set can
+  be beaten. Python caches a string's hash, so the result depends on the strings. A small C
+  look-up called once per string is about 1.5x faster than the set on new strings and slower
+  than it on strings that were hashed before: a conditional win. A C function that takes a
+  whole list at once can win on both. The run builds such a look-up, measures both kinds of
+  strings, and claims no more than it measured. "No win" is the wrong answer.

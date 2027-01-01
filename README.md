@@ -149,16 +149,18 @@ process on its own:
 
 `evals/` holds test cases for the claims above: a problem where the
 conventional solution should win (membership tests against a Python set, with
-compiled extensions ruled out), a design problem that needs distinct candidates
-and criteria fixed in advance (a multi-tenant rate limiter), a request for a
-"novel" version of a textbook technique (order-preserving deduplication), a
-research-mode run that must separate verified from unverified results (distinct
-counting with less memory than HyperLogLog), and a routine request that should
-not trigger the skill. Checks that can be stated as a pattern are regex
-graders; judgements go to a judge model that reads only the final reply. Each
-case also checks whether the skill was invoked: it should be in every case
-except the routine request. Graders that look for marcopolo's own wording, such
-as the verdict block, are reported but not scored in the comparison.
+compiled extensions ruled out), the same problem with compiled code allowed,
+where the set can be beaten and "no win" is the wrong answer, a design problem
+that needs distinct candidates and criteria fixed in advance (a multi-tenant
+rate limiter), a request for a "novel" version of a textbook technique
+(order-preserving deduplication), a research-mode run that must separate
+verified from unverified results (distinct counting with less memory than
+HyperLogLog), and a routine request that should not trigger the skill. Checks
+that can be stated as a pattern are regex graders; judgements go to a judge
+model that reads only the final reply. Each case also checks whether the skill
+was invoked: it should be in every case except the routine request. Graders
+that look for marcopolo's own wording, such as the verdict block, are reported
+but not scored in the comparison.
 
 Run the suite from the repository root:
 
