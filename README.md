@@ -18,12 +18,12 @@ The task: a pipe network has 2,500 nodes and 10,000 damage scenarios, each with 
 
 | Against, at 10,000 scenarios | Speedup |
 |---|---|
-| A spanning forest repaired per scenario, in C | **2.9x** |
+| A spanning forest repaired per scenario, in C | **about 2x to 3.7x**, depending on the machine |
 | Union-find, compiled with Numba | 11x |
 | SciPy, in batches | 62x |
 | NetworkX | 460x |
 
-**Verdict: a win.** The first measurement said 13x, against the compiled union-find. The independent critique then wrote the stronger C baseline in the first row, so the claim is 2.9x. On a real water network, EPANET's Net6, it is 2.2x. The critique also built a network where the method is 14x slower, and the report says so. The idea comes from research on uncertain graphs and is not claimed as new. The full run is in [`examples/damage-scenarios.md`](examples/damage-scenarios.md), with the code.
+**Verdict: a win.** The first measurement said 13x, against the compiled union-find. The independent critique then wrote the stronger C baseline in the first row, so the claim is about 2x to 3.7x, depending on the machine. The chart and the other rows are from one of them, a 2.1 GHz Xeon, where it is 2.9x, and 2.2x on a real water network, EPANET's Net6. The critique also built a network where the method is 14x slower, and the report says so. The idea comes from research on uncertain graphs and is not claimed as new. The full run is in [`examples/damage-scenarios.md`](examples/damage-scenarios.md), with the code.
 
 ### A no
 

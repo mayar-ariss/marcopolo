@@ -6,7 +6,8 @@ handles them one at a time takes 68 ms, a compiled union-find 274 ms, SciPy
 1.3 s and NetworkX 11 s.
 
 The first measurement said 13x. The independent critique then wrote a stronger
-baseline, and the number became 2.9x. Both are below.
+baseline, and the number became 2.9x. Across three machines it is about 2x to
+3.7x. All of it is below.
 
 Measured with `scripts/compare.py` on Python 3.13, NumPy 2.5, Numba 0.68,
 SciPy 1.18, NetworkX 3.7 and gcc 13.3, on one core of a 2.1 GHz Xeon. The code
@@ -160,6 +161,15 @@ Speedup of the shared search, seeds 24 and 25:
 The same comparison on seeds 22 and 23, with the build cached, gave 3.6x and
 3.3x over the spanning forest.
 
+The speedup over the spanning forest depends on the machine. At 10,000
+scenarios, with the same output everywhere:
+
+| Machine | Speedup |
+|---|---|
+| 2.1 GHz Xeon, the one used above | 2.94x, 2.85x (seeds 24 and 25) |
+| Core i9-13900HX, WSL2 | 3.75x, 3.46x (seeds 24 and 25) |
+| 2.6 GHz Xeon | median 2.3x, from 1.8x to 2.7x (24 runs, seeds 22 to 25) |
+
 Limits, seed 24. The last two rows are the reviewer's:
 
 | Network, 10,000 scenarios | against union-find | against spanning forest |
@@ -185,7 +195,8 @@ union-find, 66x than SciPy and 430x than NetworkX.
   repeats it.
 - **Criteria:** met against the union-find they were written for (11.6x and
   10.6x), and also against the stronger baseline found later (2.9x on both
-  seeds, 0.99x at worst on the boundary networks).
+  seeds, 0.99x at worst on the boundary networks, about 2x to 3.7x across
+  machines).
 - **Cost:** about 100 lines and Numba; 4.3 MiB of memory against 0.4 MiB for
   the spanning forest; no distances, only reachability.
 - **Use it** for about 100 scenarios or more on sparse networks such as pipes,
@@ -194,7 +205,7 @@ union-find, 66x than SciPy and 430x than NetworkX.
 ```
 Verdict: win
 Against: a spanning forest repaired per scenario, in C, median time at 10,000 scenarios
-Result: 2.9x faster (11x over compiled union-find, 62x over SciPy, 460x over NetworkX)
+Result: about 2x to 3.7x faster, depending on the machine (here 2.9x; 11x over compiled union-find, 62x over SciPy, 460x over NetworkX)
 Loses when: fewer than about 20 scenarios; long detours of many different lengths (0.07x)
 Cost: about 100 lines, Numba (3 s to compile), 4.3 MiB; gives reachability, not distances
 Use: the candidate for 100 or more scenarios on a sparse network; union-find otherwise
