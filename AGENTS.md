@@ -24,29 +24,33 @@ agents that read a rules file.
 2. **Constraints:** the hard ones (sizes, bounds, state, failure modes),
    separated from habits.
 3. **Baseline:** the 2-3 strongest conventional solutions and the
-   assumption each rests on. Use tuned, standard versions. An idea that is
+   assumption each rests on. Use tuned, standard versions, including the best
+   installable library, and allow both sides the same tools. An idea that is
    itself a standard technique for the problem (an index, a cache, a known
-   library) is a baseline, not a candidate.
+   library) is a baseline, not a candidate. Time them all first; the fastest
+   at the size that matters is the one to beat. Name any that could not be
+   run.
 4. **Prior work:** name the closest existing work. If the baseline is near a
    known bound or the directions are already covered, stop and deliver the
    conventional solution with the evidence.
 5. **Candidates:** at least three, each breaking a different assumption.
    Borrow from other fields only when the borrowed model changes how the
    solution works.
-6. **Pre-commit:** before running anything, write down the metric, the sizes
-   (including the real scale), the threshold for a win (above the noise
+6. **Pre-commit:** before running any candidate, write down the metric, the
+   sizes (including the real scale), the threshold for a win (above the noise
    floor: run the baseline against itself) and what rules each candidate out.
    Do not change these after seeing results. Save them to a file (for
    example `PRECOMMIT.md`) before the first probe runs.
 7. **Probe:** prototype the two or three most promising at sizes about 10x
    apart; select by measurement, not by novelty.
 8. **Build:** the selected candidate, with real libraries only.
-9. **Verify:** against the baseline on correctness and the pre-committed
-   metric, including empty input, one element, duplicates and worst cases.
-   One retry with the next candidate at most.
+9. **Verify:** against the fastest baseline on correctness and the
+   pre-committed metric, including empty input, one element, duplicates
+   and worst cases. One retry with the next candidate at most.
 10. **Critique:** a reviewer that has not seen the reasoning tries to break
-    the result: failing inputs, flawed measurements, a weakened baseline,
-    existing work that already does it. Fix or report every finding.
+    the result: failing inputs, flawed measurements, a weakened baseline or a
+    stronger library left out, existing work that already does it. Fix or
+    report every finding.
 11. **Report:** what is different, how it measured against the criteria,
     where it breaks, what it costs to maintain, how it relates to prior work,
     and what the critique found. End with a block: Verdict (win,
