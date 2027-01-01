@@ -19,9 +19,18 @@ collected before each timed call. Memory is measured in a separate untimed
 call, because tracemalloc slows code down; if only that call times out, the
 timings are kept and the peak is reported as "timeout".
 
-Each call gets a fresh deep copy of the input, so an implementation that
-mutates its input cannot affect the other or later repeats. Copying is not
-included in the timings.
+Each call gets its own copy of the input, so an implementation that mutates
+its input cannot affect the other or later repeats. Copying is not included in
+the timings.
+
+Python stores a string's hash in the string the first time it is needed, so a
+string that was looked up before is faster to look up again. When the input
+holds strings, each size is therefore timed in two states, one row each:
+"fresh" builds new strings for every call, as when they arrive in a request or
+are read from a file, and "reused" passes strings that were hashed before, as
+when a program keeps them and looks them up again. The same goes for bytes,
+and for tuples from Python 3.14. --input-state picks one state. A win in only
+one of them is a conditional win.
 
 Exit status is 1 if any outputs disagree, the check function raises, or the
 candidate raises or times out. Baseline failures are reported in the table
@@ -50,12 +59,15 @@ A --check function receives (input, baseline_out, candidate_out) as bytes.
 """
 
 import argparse
+import collections
 import copy
 import gc
 import importlib
 import importlib.util
+import io
 import json
 import os
+import pickle
 import re
 import signal
 import statistics
@@ -65,6 +77,7 @@ import tempfile
 import threading
 import time
 import tracemalloc
+import types
 
 
 class Timeout(BaseException):
@@ -128,19 +141,105 @@ def timed_call(fn, arg, timeout):
     return result, elapsed
 
 
-def measure(fn, inp, repeats, timeout):
-    """Time fn over several fresh copies of inp, then measure peak memory once.
+# Types that remember their hash and that copy.deepcopy does not duplicate.
+CACHES_HASH = (str, bytes) + ((tuple,) if sys.version_info >= (3, 14) else ())
+
+
+def hashable(obj):
+    """False for a tuple that holds a list, an array, and so on."""
+    if not isinstance(obj, tuple):
+        return True
+    try:
+        hash(obj)
+    except (TypeError, RecursionError):
+        return False
+    return True
+
+
+def hash_caching(inp):
+    """List the strings in an input, and anything else that caches its hash.
+    Dictionary keys and set members are left out: building the dictionary or
+    the set has hashed them already, whatever state the input is in."""
+    found, seen, todo = [], set(), [inp]
+    while todo:
+        obj = todo.pop()
+        if type(obj) in CACHES_HASH and hashable(obj):
+            found.append(obj)
+        if isinstance(obj, (str, bytes, int, float)) or id(obj) in seen:
+            continue
+        seen.add(id(obj))
+        if isinstance(obj, dict):
+            todo.extend(obj.values())
+        elif isinstance(obj, (list, tuple, collections.deque)):
+            todo.extend(obj)
+        elif type(obj).__module__ == "numpy":
+            if getattr(obj, "dtype", None) == object:
+                todo.extend(obj.flat)
+        elif not isinstance(obj, (type, types.ModuleType, types.FunctionType)):
+            todo.extend(getattr(obj, "__dict__", {}).values())
+            for cls in type(obj).__mro__:
+                slots = cls.__dict__.get("__slots__", ())
+                for name in (slots,) if isinstance(slots, str) else slots:
+                    todo.append(getattr(obj, name, None))
+    return found
+
+
+class _Writer(pickle.Pickler):
+    """Hands every string to _Reader instead of writing it as part of the input."""
+
+    def persistent_id(self, obj):
+        return obj if type(obj) in (str, bytes) else None
+
+
+class _Reader(pickle.Unpickler):
+    """Builds the input again. Each place that held a string gets a string
+    object of its own, even where the generator used one object many times."""
+
+    def persistent_load(self, value):
+        return (value + (" " if type(value) is str else b" "))[:-1]
+
+
+def input_states(inp, wanted="both"):
+    """Return [(state, make_copy)] for one input. The state is None when it
+    makes no difference, because nothing in the input caches its hash."""
+    def reused():
+        for obj in caching:
+            hash(obj)
+        return copy.deepcopy(inp)
+
+    def fresh():
+        return _Reader(io.BytesIO(data)).load()
+
+    caching = hash_caching(inp)
+    if not caching:
+        return [(None, lambda: copy.deepcopy(inp))]
+    states = [("fresh", fresh), ("reused", reused)]
+    file = io.BytesIO()
+    try:
+        _Writer(file, protocol=pickle.HIGHEST_PROTOCOL).dump(inp)
+        data = file.getvalue()
+        fresh()
+    except Exception as exc:  # the input holds an open file, a lambda, ...
+        print(f"note: new strings could not be built for this input "
+              f"({type(exc).__name__}: {exc}), so only reused ones were timed",
+              file=sys.stderr)
+        return states[1:]
+    return [s for s in states if wanted in ("both", s[0])]
+
+
+def measure(fn, make_copy, repeats, timeout):
+    """Time fn over several copies of the input, then measure peak memory once.
 
     Returns peak as None if only the (slower) memory call timed out."""
     times = []
     result = None
     for _ in range(repeats):
-        arg = copy.deepcopy(inp)
+        arg = make_copy()
         gc.collect()
         result, elapsed = timed_call(fn, arg, timeout)
         times.append(elapsed)
 
-    arg = copy.deepcopy(inp)
+    arg = make_copy()
     gc.collect()
     tracemalloc.start()
     try:
@@ -275,9 +374,9 @@ def fmt_bytes(n):
         n /= 1024
 
 
-def run_one(fn, inp, repeats, timeout):
+def run_one(fn, make_copy, repeats, timeout):
     try:
-        result, times, peak = measure(fn, inp, repeats, timeout)
+        result, times, peak = measure(fn, make_copy, repeats, timeout)
     except Timeout:
         return None, {"status": "timeout"}
     except Exception as exc:  # report any failure of the code under test
@@ -316,6 +415,11 @@ def main():
     parser.add_argument("--timeout", type=float, default=60.0,
                         help="seconds per call, 0 to disable (default 60; Unix only)")
     parser.add_argument("--seed", type=int, default=0, help="seed passed to make_input")
+    parser.add_argument("--input-state", choices=["both", "fresh", "reused"],
+                        default="both",
+                        help="for inputs that hold strings: time new strings, strings "
+                             "hashed before, or both (default); not used with --cmd, "
+                             "where every process reads its input anew")
     parser.add_argument("--json", help="also write the results to this JSON file")
     args = parser.parse_args()
 
@@ -342,21 +446,9 @@ def main():
 
     rows = []
     failed = False
-    for n in sizes:
-        if args.cmd:
-            path, inp = make_command_input(args.inputs, n, args.seed)
-            try:
-                base_out, base = run_one_command(baseline, path, args.repeats,
-                                                 args.timeout)
-                cand_out, cand = run_one_command(candidate, path, args.repeats,
-                                                 args.timeout)
-            finally:
-                os.remove(path)
-        else:
-            inp = make_input(n, args.seed)
-            base_out, base = run_one(baseline, inp, args.repeats, args.timeout)
-            cand_out, cand = run_one(candidate, inp, args.repeats, args.timeout)
 
+    def add_row(n, state, inp, base_out, base, cand_out, cand):
+        nonlocal failed
         if base["status"] == "ok" and cand["status"] == "ok":
             try:
                 if check:
@@ -378,8 +470,28 @@ def main():
         speedup = None
         if base.get("median_s") and cand.get("median_s"):
             speedup = base["median_s"] / cand["median_s"]
-        rows.append({"n": n, "baseline": base, "candidate": cand,
-                     "speedup": speedup, "outputs": outputs})
+        rows.append({"n": n, "input_state": state, "baseline": base,
+                     "candidate": cand, "speedup": speedup, "outputs": outputs})
+
+    for n in sizes:
+        if args.cmd:
+            path, inp = make_command_input(args.inputs, n, args.seed)
+            try:
+                base_out, base = run_one_command(baseline, path, args.repeats,
+                                                 args.timeout)
+                cand_out, cand = run_one_command(candidate, path, args.repeats,
+                                                 args.timeout)
+            finally:
+                os.remove(path)
+            add_row(n, None, inp, base_out, base, cand_out, cand)
+        else:
+            inp = make_input(n, args.seed)
+            for state, make_copy in input_states(inp, args.input_state):
+                base_out, base = run_one(baseline, make_copy, args.repeats,
+                                         args.timeout)
+                cand_out, cand = run_one(candidate, make_copy, args.repeats,
+                                         args.timeout)
+                add_row(n, state, inp, base_out, base, cand_out, cand)
 
     def time_cell(side):
         if side["status"] != "ok":
@@ -393,13 +505,17 @@ def main():
             return side["peak_status"]
         return fmt_bytes(side["peak_bytes"])
 
-    print("| n | baseline median (best) | candidate median (best) | speedup | "
+    # The column appears only when the state of the input matters.
+    stated = any(r["input_state"] for r in rows)
+    print(f"| n | {'input | ' if stated else ''}baseline median (best) | "
+          "candidate median (best) | speedup | "
           "baseline peak | candidate peak | outputs |")
-    print("|---|---|---|---|---|---|---|")
+    print("|---" * (8 if stated else 7) + "|")
     for r in rows:
         b, c = r["baseline"], r["candidate"]
         speed = f"{r['speedup']:.3g}x" if r["speedup"] else "-"
-        print(f"| {r['n']} | {time_cell(b)} | {time_cell(c)} | {speed} | "
+        state = f" {r['input_state'] or '-'} |" if stated else ""
+        print(f"| {r['n']} |{state} {time_cell(b)} | {time_cell(c)} | {speed} | "
               f"{peak_cell(b)} | {peak_cell(c)} | {r['outputs']} |")
     if args.cmd:
         print(f"\nrepeats={args.repeats} seed={args.seed} mode=command"
@@ -411,6 +527,9 @@ def main():
     else:
         print(f"\nrepeats={args.repeats} seed={args.seed} python={sys.version.split()[0]}"
               "  speedup = baseline median / candidate median")
+        if stated:
+            print("input: fresh = new strings for every call; reused = strings "
+                  "whose hash was computed before")
 
     if args.json:
         with open(args.json, "w") as fh:

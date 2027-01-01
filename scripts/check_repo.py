@@ -54,6 +54,31 @@ with tempfile.TemporaryDirectory() as tmp:
     if wrong.returncode != 1:
         errors.append("compare.py did not report a candidate whose outputs disagree")
 
+    # Strings keep their hash, so an input that holds them is timed in two
+    # states. In the fresh one, no call may see a string object again, not even
+    # within one input. Each solution reports the repeats it saw.
+    (t / "strings.py").write_text(
+        "kept = []\n"
+        "def make_input(n, seed):\n    return ['the same string'] * n\n"
+        "def solve(xs):\n"
+        "    again = len({id(x) for x in xs} | {id(x) for x in kept}) < len(xs) + len(kept)\n"
+        "    kept.extend(xs)\n    return again\n")
+    for state, again in (("fresh", False), ("reused", True)):
+        (t / "state.py").write_text(f"def check(inp, a, b):\n    return a is b is {again}\n")
+        run = subprocess.run([sys.executable, harness, "--baseline", "strings.py:solve", "--candidate", "strings.py:solve",
+                              "--inputs", "strings.py:make_input", "--sizes", "50", "--input-state", state,
+                              "--check", "state.py:check"], cwd=t, capture_output=True, text=True)
+        if run.returncode != 0 or f"| 50 | {state} |" not in run.stdout:
+            errors.append(f"compare.py --input-state {state} did not pass {state} strings")
+    both = subprocess.run([sys.executable, harness, "--baseline", "strings.py:solve", "--candidate", "strings.py:solve",
+                           "--inputs", "strings.py:make_input", "--sizes", "50"], cwd=t, capture_output=True, text=True)
+    if "| fresh |" not in both.stdout or "| reused |" not in both.stdout:
+        errors.append("compare.py did not time both input states by default")
+    plain = subprocess.run([sys.executable, harness, "--baseline", "base.py:solve", "--candidate", "base.py:solve", *common],
+                           cwd=t, capture_output=True, text=True)
+    if "fresh" in plain.stdout:
+        errors.append("compare.py timed two input states for an input without strings")
+
     # Command mode: two programs that read stdin and write stdout.
     py = shlex.quote(sys.executable)
     (t / "sort_cmd.py").write_text(

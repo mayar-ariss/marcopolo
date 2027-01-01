@@ -129,7 +129,9 @@ process on its own:
   candidate over a range of input sizes and reports time, peak memory,
   speedup, and whether the outputs agree. It times Python functions, or,
   with `--cmd`, programs in any language that read stdin and write stdout
-  (Rust, Go, C++, JavaScript...). Standard library only; run
+  (Rust, Go, C++, JavaScript...). Inputs that hold strings are timed twice,
+  with new strings and with strings Python has hashed before, because a design
+  can win on one and lose on the other. Standard library only; run
   `python scripts/compare.py --help` for options.
 - `references/operators.md`: ways to break an assumption, each with an
   established example and its risks.
