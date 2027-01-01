@@ -1,6 +1,6 @@
 ---
 name: marcopolo
-description: Explore unconventional designs for a coding, architecture, or research problem. Use when the user invokes "marcopolo" or explicitly asks for a non-standard, novel, or first-principles alternative to the usual approach.
+description: Explore unconventional designs for a coding, architecture or research problem. Use when the user says "marcopolo" or explicitly asks for a novel, non-standard or first-principles alternative.
 ---
 
 # marcopolo
@@ -34,10 +34,19 @@ a research area.
 3. **Baseline.** Name the 2-3 conventional solutions and the assumption each
    one rests on. These are the comparison point, not the answer. Use the
    strongest standard version of each: an established library or a tuned
-   implementation, not a naive one written for the comparison. If an idea
-   is itself a standard technique for this kind of problem (an index, a
-   cache, a well-known library or algorithm), it belongs here as a
-   baseline, not among the candidates in step 5.
+   implementation, not a naive one written for the comparison. Look beyond
+   the standard library: find the best installable package for the job,
+   compiled ones included, and do not stand in for it with a slower
+   version of the same algorithm. Allow both sides the same tools: if a
+   candidate may use NumPy or a C extension, so may the baselines. If an
+   idea is itself a standard technique for this kind of problem (an index,
+   a cache, a well-known library or algorithm), it belongs here as a
+   baseline, not among the candidates in step 5. Time every baseline
+   before looking for candidates, by running each against itself in the
+   harness, which also gives its noise floor. The fastest at the size that
+   matters is the one to beat. Name any strong baseline that could not be
+   installed or run, and say in the report that the result was not tested
+   against it.
 4. **Prior work.** Search the literature if tools allow. For each direction
    under consideration, name the closest existing work. If no search was
    possible, say so and treat every novelty claim as unchecked. Then decide
@@ -55,18 +64,19 @@ a research area.
    `references/operators.md` for concrete ways to break an assumption and
    `references/transfers.md` for borrowed structures that have working
    implementations.
-6. **Pre-commit.** Before running anything, write down the metric, the
-   input sizes, the threshold that counts as beating the baseline, and the
-   result that would rule each candidate out. Include sizes at the scale
-   the problem actually runs at, not only small ones. Set the threshold
-   above the noise floor: run the baseline against itself in the harness
-   and treat any speedup within that spread as a tie. Do not change these
-   after seeing results. If a change is unavoidable, report what changed
-   and why. Save these criteria to a file in the working directory, for
-   example `PRECOMMIT.md`, before the first probe in step 7 runs. If
-   anything was timed before that, say so in the report. Installed as a
-   Claude Code plugin, marcopolo blocks harness runs that compare a candidate
-   with the baseline until that file exists; noise-floor runs are allowed.
+6. **Pre-commit.** Before running any candidate, write down the metric,
+   the input sizes, the threshold that counts as beating the baseline, and
+   the result that would rule each candidate out. Include sizes at the
+   scale the problem actually runs at, not only small ones. Set the
+   threshold above the noise floor: run the baseline against itself in the
+   harness and treat any speedup within that spread as a tie. Do not
+   change these after seeing results. If a change is unavoidable, report
+   what changed and why. Save these criteria to a file in the working
+   directory, for example `PRECOMMIT.md`, before the first probe in step 7
+   runs. If a candidate was timed before that, say so in the report.
+   Installed as a Claude Code plugin, marcopolo blocks harness runs that
+   compare a candidate with the baseline until that file exists;
+   noise-floor runs are allowed.
 7. **Probe and select.** Prototype the two or three most promising
    candidates with minimal code on small inputs: a few dozen lines and a
    run of seconds each, not full implementations. Run each probe at two or
@@ -79,27 +89,28 @@ a research area.
    alone.
 8. **Build.** Implement the selected candidate fully using only real
    libraries and APIs. Keep the code readable.
-9. **Verify.** Compare against the baseline on correctness and on the
-   pre-committed metric, including edge cases: empty input, a single
-   element, duplicates, and worst-case distributions. Use the harness below:
-   it times Python functions directly, and programs in any other language
-   in its command mode. If the pre-committed metric is not time or
-   memory (throughput under contention, error rate, latency percentiles),
-   write a harness that measures that metric directly rather than
-   substituting run time. If the candidate fails the pre-committed
-   criteria, record the cause as a new constraint. If the next-ranked
-   candidate's probe still looks viable under that constraint, build and
-   verify it once against the same criteria. Do not retry beyond that.
+9. **Verify.** Compare against the fastest baseline from step 3 on
+   correctness and on the pre-committed metric, including edge cases:
+   empty input, a single element, duplicates, and worst-case
+   distributions. Use the harness below: it times Python functions
+   directly, and programs in any other language in its command mode. If
+   the pre-committed metric is not time or memory (throughput under
+   contention, error rate, latency percentiles), write a harness that
+   measures that metric directly rather than substituting run time. If the
+   candidate fails the pre-committed criteria, record the cause as a new
+   constraint. If the next-ranked candidate's probe still looks viable
+   under that constraint, build and verify it once against the same
+   criteria. Do not retry beyond that.
 10. **Critique.** Have a reviewer that has not seen the reasoning behind
     steps 5-9 try to break the result. Give it only the problem statement,
     the pre-committed criteria, the candidate and baseline code, and the
     measurements, and ask for failing inputs, flawed measurements, a
-    baseline that was weakened or misconfigured, and existing work that
-    already does the same thing. Installed as a Claude Code plugin,
-    marcopolo includes a `critic` agent for this: hand it those materials
-    and nothing else. Otherwise use another separate agent if one is
-    available, or do a separate pass that rereads only those materials. Fix or
-    report every finding.
+    baseline that was weakened or misconfigured, a stronger library that
+    was left out, and existing work that already does the same thing.
+    Installed as a Claude Code plugin, marcopolo includes a `critic` agent
+    for this: hand it those materials and nothing else. Otherwise use
+    another separate agent if one is available, or do a separate pass that
+    rereads only those materials. Fix or report every finding.
 11. **Report.** State what is different, how it measured against the
     pre-committed criteria, where it breaks, what it costs in
     maintainability, how it relates to prior work, and what the critique
@@ -143,10 +154,10 @@ command that reads one input on stdin and writes its result to stdout, and
 `--inputs` is a command with `{n}` and `{seed}` placeholders that prints one
 input (or a Python `make_input` that returns `str` or `bytes`):
 
-    python ${CLAUDE_PLUGIN_ROOT}/scripts/compare.py --cmd \\
-        --baseline "./baseline" \\
-        --candidate "./candidate" \\
-        --inputs "python3 gen.py {n} {seed}" \\
+    python ${CLAUDE_PLUGIN_ROOT}/scripts/compare.py --cmd \
+        --baseline "./baseline" \
+        --candidate "./candidate" \
+        --inputs "python3 gen.py {n} {seed}" \
         --sizes 0,1,10000,1000000
 
 Outputs agree when the bytes are equal, unless `--check` is given. Times
