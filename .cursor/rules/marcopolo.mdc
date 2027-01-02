@@ -37,8 +37,9 @@ agents that read a rules file.
    cannot be compiled or installed, try every directory that can be written
    to (`$TMPDIR`, `/tmp`, `/dev/shm`). Name any that still could not be run.
 4. **Prior work:** name the closest existing work. If the baseline is near a
-   known bound or the directions are already covered, stop and deliver the
-   conventional solution with the evidence.
+   known bound or the directions are already covered, stop, deliver the
+   conventional solution with the evidence, and write the early-stop report
+   from step 11.
 5. **Candidates:** at least three, each breaking a different assumption.
    Borrow from other fields only when the borrowed model changes how the
    solution works.
@@ -56,15 +57,23 @@ agents that read a rules file.
    pre-committed metric, in every input state, including empty input,
    one element, duplicates and worst cases. One retry with the next
    candidate at most.
-10. **Critique:** a reviewer that has not seen the reasoning tries to break
-    the result: failing inputs, flawed measurements, a weakened baseline or a
-    stronger library left out, existing work that already does it. Fix or
-    report every finding.
-11. **Report:** what is different, how it measured against the criteria,
-    where it breaks, what it costs to maintain, how it relates to prior work,
-    and what the critique found. End with a block: Verdict (win,
-    conditional win or no win), Against (baseline, metric, size), Result,
-    Loses when, Cost, Use.
+10. **Critique:** first post a draft of the report in the chat, marked "not
+    yet reviewed" and not only saved to a file, in case the session ends
+    during the review. Then a reviewer that has not seen the reasoning tries
+    to break the result: failing inputs, flawed measurements, a weakened
+    baseline or a stronger library left out, existing work that already does
+    it. Fix or report every finding.
+11. **Report:** in the report itself, not only in files: the baselines and
+    their assumptions, the criteria (metric, sizes, input states, threshold),
+    then what is different, the results, where it breaks, what it costs to
+    maintain, how it relates to prior work, and what the critique found.
+    Under each table or group of numbers, one line names the script or output
+    file it came from. An early stop says that no candidate was measured,
+    leaves out the criteria, and still gives the baselines and their
+    assumptions, where the delivered solution breaks, what it costs to
+    maintain and what would change the decision. End with a block: Verdict
+    (win, conditional win or no win), Against (baseline, metric, size),
+    Result, Loses when, Cost, Use.
 
 ## Rules
 

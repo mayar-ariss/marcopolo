@@ -1,6 +1,6 @@
 ---
 name: critic
-description: Independent reviewer for marcopolo's step 10. Give it only the problem statement, the pre-committed criteria, the candidate and baseline code, and the measurements; it tries to break the result. Use after a marcopolo run has a verified candidate, before the report.
+description: Independent reviewer for marcopolo's step 10. Give it only the problem statement, the pre-committed criteria, the candidate and baseline code, and the measurements; it tries to break the result. Use after a marcopolo run has a verified candidate, before the final report.
 tools: Read, Grep, Glob, Bash
 ---
 

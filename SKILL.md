@@ -57,7 +57,8 @@ a research area.
    lower bound for these constraints, or does existing work already cover
    the directions under consideration? If so, stop here: deliver the
    conventional solution, give the evidence, and say what would have to
-   change for an alternative to be worth exploring.
+   change for an alternative to be worth exploring. Step 11 says what the
+   report of an early stop contains.
 5. **Candidates.** Generate at least three alternatives, each breaking a
    different baseline assumption. Borrow structures from other fields
    (biology, physics, linguistics, mathematics, etc.) only where the
@@ -109,21 +110,41 @@ a research area.
    as a new constraint. If the next-ranked candidate's probe still looks
    viable under that constraint, build and verify it once against the same
    criteria. Do not retry beyond that.
-10. **Critique.** Have a reviewer that has not seen the reasoning behind
-    steps 5-9 try to break the result. Give it only the problem statement,
-    the pre-committed criteria, the candidate and baseline code, the
-    measurements, and any candidate that could not be built with the error
-    it gave, and ask for failing inputs, flawed measurements, a
-    baseline that was weakened or misconfigured, a stronger library that
-    was left out, and existing work that already does the same thing.
-    Installed as a Claude Code plugin, marcopolo includes a `critic` agent
-    for this: hand it those materials and nothing else. Otherwise use
+10. **Critique.** First post a draft of the step 11 report in the chat,
+    marked "not yet reviewed". Saving it to a file, or saying that a review
+    is running, is not enough: if the session ends during the review, the
+    draft is all the user gets. Then have a reviewer that has not seen the
+    reasoning behind steps 5-9 try to break the result. Give it only the
+    problem statement, the pre-committed criteria, the candidate and
+    baseline code, the measurements, and any candidate that could not be
+    built with the error it gave, and ask for failing inputs, flawed
+    measurements, a baseline that was weakened or misconfigured, a stronger
+    library that was left out, and existing work that already does the same
+    thing. Installed as a Claude Code plugin, marcopolo includes a `critic`
+    agent for this: hand it those materials and nothing else. Otherwise use
     another separate agent if one is available, or do a separate pass that
-    rereads only those materials. Fix or report every finding.
-11. **Report.** State what is different, how it measured against the
-    pre-committed criteria, where it breaks, what it costs in
-    maintainability, how it relates to prior work, and what the critique
-    found. End with this block, filled in from the measurements:
+    rereads only those materials. Fix or report every finding, then post
+    the final report without the mark.
+11. **Report.** Put what the reader needs in the report itself, not only in
+    files such as `PRECOMMIT.md`. In this order:
+
+    - the baselines, and the assumption each one rests on;
+    - the criteria from step 6: metric, sizes, input states and threshold;
+    - what is different, and the results against those criteria;
+    - where it breaks, and what it costs in maintainability;
+    - how it relates to prior work, and what the critique found.
+
+    Under each table or group of numbers, name the script or output file it
+    came from. One line is enough; do not put a source on every number.
+    Leave out any number that you cannot trace to a run or a cited source.
+
+    If the run stopped at step 4, say that no candidate was measured, and
+    leave out the criteria, since none were used. Still give the baselines
+    and their assumptions, the existing work that settles the question, where
+    the delivered solution breaks, what it costs in maintainability, and what
+    would change the decision.
+
+    End with this block, filled in from the measurements:
 
         Verdict: win | conditional win | no win
         Against: <strongest baseline>, <metric> at <size>

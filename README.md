@@ -44,7 +44,7 @@ The task: sort a million integers that are all between 0 and 999. It looks made 
 4. **Candidates:** alternatives that each break a different assumption.
 5. **Pre-commit:** win, conditional-win and failure criteria, written down before any candidate runs.
 6. **Probe, build, verify:** the most promising candidate built and benchmarked against the baseline on fresh inputs.
-7. **Critique and report:** an independent review, then a report that includes what failed and ends with a fixed verdict block:
+7. **Critique and report:** a draft you can read straight away, then an independent review, then a report that opens with the baselines and the criteria, includes what failed and ends with a fixed verdict block:
 
 ```
 Verdict: win | conditional win | no win
