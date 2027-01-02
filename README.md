@@ -181,12 +181,19 @@ time.**
 | set-membership-compiled | 0.89 (0.83, 1, 0.83) | 0.83 (0.83, 0.67, 1) | $8.53 / $1.67 | 3,029 s / 509 s |
 | **Mean score, total cost and time** | **0.74** | **0.73** | **$21.30 / $5.72** | **8,223 s / 1,603 s** |
 
+All sessions ran on Claude Opus 5.6 at medium effort, except the three research
+sessions without marcopolo. Opus 5.6's safety filter flagged that prompt and
+Claude Code switched to Opus 5.5, so that row compares two different models. The
+model ID is `claude-opus-5-6`, and the reviewer agents used it too. The judge was
+the eval tool's default, Claude Haiku.
+
 A score is the share of checks passed, with the three sessions in brackets.
 Cost, at list price, and time are totals for the three. Run on 2 January 2027
 with marcopolo 1.4.1 (`a1b0784`) and Claude Code 2.1.358, one session at a time.
 
 \* This session hit the 30-minute limit while its independent reviewer was still
-working, so there was no report to grade. The other two tied with plain Claude.
+working, so there was no report to grade. The other two tied with plain Claude
+on Opus 5.5.
 
 marcopolo passed 51 of 72 checks and plain Claude 50. Where marcopolo is ahead,
 it is by one check over three sessions, too little to tell the two apart. Plain
@@ -208,6 +215,11 @@ tools must be granted: without them the cases cannot run code or search, and
 the scores mean little. The two domains let a run install packages with pip.
 `--no-publish` keeps the report on your machine. Runs and judge calls use your
 Claude credentials, and `--max-cost-usd` sets a ceiling.
+
+Before comparing scores, check that both arms stayed on the same model. Claude
+Code can switch models on its own, for example when a safety filter flags the
+prompt. With `--keep-temp`, each session keeps an `out/trace.jsonl` that names
+the model behind every reply.
 
 Shell commands run in a sandbox, which needs WSL2 on Windows, and `bubblewrap`
 and `socat` on Linux and WSL2. Two problems can come up on WSL2:
