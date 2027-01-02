@@ -113,9 +113,11 @@ a research area.
 10. **Critique.** First post a draft of the step 11 report in the chat,
     marked "not yet reviewed". Saving it to a file, or saying that a review
     is running, is not enough: if the session ends during the review, the
-    draft is all the user gets. Then have a reviewer that has not seen the
-    reasoning behind steps 5-9 try to break the result. Give it only the
-    problem statement, the pre-committed criteria, the candidate and
+    draft is all the user gets. Installed as a Claude Code plugin,
+    marcopolo blocks the critic until a message with those words and the
+    verdict block is in the chat. Then have a reviewer that has not seen
+    the reasoning behind steps 5-9 try to break the result. Give it only
+    the problem statement, the pre-committed criteria, the candidate and
     baseline code, the measurements, and any candidate that could not be
     built with the error it gave, and ask for failing inputs, flawed
     measurements, a baseline that was weakened or misconfigured, a stronger
@@ -126,7 +128,8 @@ a research area.
     rereads only those materials. Fix or report every finding, then post
     the final report without the mark.
 11. **Report.** Put what the reader needs in the report itself, not only in
-    files such as `PRECOMMIT.md`. In this order:
+    files such as `PRECOMMIT.md`. Keep this order, with the criteria before
+    anything about the result:
 
     - the baselines, and the assumption each one rests on;
     - the criteria from step 6: metric, sizes, input states and threshold;

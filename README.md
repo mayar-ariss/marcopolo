@@ -122,9 +122,10 @@ process on its own:
 - `commands/`: the two Claude Code commands.
 - `agents/critic.md`: the independent reviewer for step 10, a Claude Code
   agent that sees only the problem, criteria, code and measurements.
-- `hooks/hooks.json` and `scripts/precommit_guard.py`: in Claude Code, block
-  harness runs that compare a candidate until `PRECOMMIT.md` exists
-  (noise-floor runs are allowed).
+- `hooks/hooks.json` with `scripts/precommit_guard.py` and
+  `scripts/draft_guard.py`: in Claude Code, block harness runs that compare a
+  candidate until `PRECOMMIT.md` exists (noise-floor runs are allowed), and
+  block the reviewer until a draft report is in the chat.
 - `scripts/compare.py`: benchmark harness that runs a baseline and a
   candidate over a range of input sizes and reports time, peak memory,
   speedup, and whether the outputs agree. It times Python functions, or,

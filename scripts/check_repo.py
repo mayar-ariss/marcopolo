@@ -134,6 +134,34 @@ with tempfile.TemporaryDirectory() as tmp:
     if guard_exit(run.format("wrong.py:solve")) != 0:
         errors.append("precommit_guard.py blocked a candidate run with PRECOMMIT.md")
 
+    # The draft guard: in a marcopolo run, blocks the critic until Claude has
+    # posted a draft report. Lines follow Claude Code's session file.
+    guard2 = str(ROOT / "scripts/draft_guard.py")
+    def said(role, **block):
+        return json.dumps({"type": role, "message": {"role": role, "content": [block]}})
+    def critic_exit(*lines, agent="marcopolo:critic", path=t / "session.jsonl"):
+        (t / "session.jsonl").write_text("\n".join(lines) + "\n")
+        event = json.dumps({"tool_input": {"subagent_type": agent}, "transcript_path": str(path)})
+        return subprocess.run([sys.executable, guard2], input=event, text=True,
+                              capture_output=True).returncode
+    start = said("assistant", type="tool_use", name="Skill", input={"skill": "marcopolo:marcopolo"})
+    skill = said("user", type="text", text=(ROOT / "SKILL.md").read_text())
+    announced = said("assistant", type="text", text="Not yet reviewed. The review is starting.")
+    draft = said("assistant", type="text", text="**NOT YET REVIEWED**\n\n**Verdict:** win")
+    critique = said("user", type="text", text="<command-name>/marcopolo:critique</command-name>")
+    if critic_exit(start, skill, announced) != 2:
+        errors.append("draft_guard.py allowed the critic without a draft report in the chat")
+    if critic_exit(start, skill, draft, start) != 2:
+        errors.append("draft_guard.py accepted the draft of an earlier run")
+    if critic_exit(start, skill, draft) != 0:
+        errors.append("draft_guard.py blocked the critic after the draft was posted")
+    if critic_exit(start, skill, critique) != 0 or critic_exit(announced) != 0:
+        errors.append("draft_guard.py blocked the critic outside a marcopolo run")
+    if critic_exit(start, agent="Explore") != 0:
+        errors.append("draft_guard.py blocked another agent")
+    if critic_exit(start, "{not json", path=t / "missing.jsonl") != 0:
+        errors.append("draft_guard.py blocked the critic when it could not read the session")
+
 if errors:
     print("\n".join(errors))
     sys.exit(1)
