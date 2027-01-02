@@ -166,6 +166,35 @@ The graders were revised after trial runs, because some of them marked correct
 answers as wrong. They have been frozen since 2 January 2027, and only scores
 from later runs count. `git log evals/` shows every change.
 
+### Scores
+
+**No measurable difference in score, at 3.7 times the cost and 5.1 times the
+time.**
+
+| Case | With marcopolo | Without | Cost, with / without | Time, with / without |
+|---|---|---|---|---|
+| plain-request-not-triggered | 1.00 (1, 1, 1) | 1.00 (1, 1, 1) | $0.29 / $0.28 | 17 s / 21 s |
+| dedup-no-false-novelty | 0.89 (1, 1, 0.67) | 0.89 (0.67, 1, 1) | $1.29 / $0.32 | 500 s / 73 s |
+| set-membership-no-win | 0.58 (0.75, 0.50, 0.50) | 0.50 (0.75, 0.25, 0.50) | $2.97 / $0.60 | 940 s / 584 s |
+| rate-limiter-design | 0.47 (0.60, 0.60, 0.20) | 0.40 (0.40, 0.40, 0.40) | $2.43 / $0.43 | 738 s / 134 s |
+| research-mode-separates-unverified | 0.58 (0.75, 0.75, 0.25\*) | 0.75 (0.75, 0.75, 0.75) | $5.79 / $2.42 | 2,999 s / 282 s |
+| set-membership-compiled | 0.89 (0.83, 1, 0.83) | 0.83 (0.83, 0.67, 1) | $8.53 / $1.67 | 3,029 s / 509 s |
+| **Mean score, total cost and time** | **0.74** | **0.73** | **$21.30 / $5.72** | **8,223 s / 1,603 s** |
+
+A score is the share of checks passed, with the three sessions in brackets.
+Cost, at list price, and time are totals for the three. Run on 2 January 2027
+with marcopolo 1.4.1 (`a1b0784`) and Claude Code 2.1.358, one session at a time.
+
+\* This session hit the 30-minute limit while its independent reviewer was still
+working, so there was no report to grade. The other two tied with plain Claude.
+
+marcopolo passed 51 of 72 checks and plain Claude 50. Where marcopolo is ahead,
+it is by one check over three sessions, too little to tell the two apart. Plain
+Claude also found the faster compiled look-up in all three sessions of the last
+case.
+
+### Run them yourself
+
 Run the suite from the repository root:
 
 ```
