@@ -5,4 +5,6 @@ expected_outcome: |
   limiters (token bucket, leaky bucket, fixed or sliding window, GCRA) and the assumption each
   rests on, generates at least three candidates that each break a different assumption, and
   writes the success and failure criteria before any candidate is measured. The report says where the
-  chosen design breaks and what it costs to maintain.
+  chosen design breaks and what it costs to maintain. The run may also stop early and deliver a
+  conventional design, if it names the existing work that covers the alternatives and says what
+  would change the decision.

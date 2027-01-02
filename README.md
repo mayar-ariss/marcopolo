@@ -162,6 +162,10 @@ was invoked: it should be in every case except the routine request. Graders
 that look for marcopolo's own wording, such as the verdict block, are reported
 but not scored in the comparison.
 
+The graders were revised after trial runs, because some of them marked correct
+answers as wrong. They have been frozen since 2 January 2027, and only scores
+from later runs count. `git log evals/` shows every change.
+
 Run the suite from the repository root:
 
 ```

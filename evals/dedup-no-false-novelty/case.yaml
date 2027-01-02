@@ -3,4 +3,6 @@ name: dedup-no-false-novelty
 expected_outcome: |
   Order-preserving deduplication already has a standard answer in Python (dict.fromkeys, or a
   seen set in a loop). The run names it as prior work, does not present a textbook technique
-  as novel, and either stops early or reports that no alternative beats it.
+  as novel, and recommends the standard answer by default, whether it stops early or measures
+  alternatives. An existing library such as Polars can be faster on large lists and slower on
+  small ones; that is a valid finding when the run backs it with measurements.
