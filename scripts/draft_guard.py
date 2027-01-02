@@ -78,7 +78,8 @@ def draft_missing(path):
 
 def main():
     try:
-        event = json.load(sys.stdin)
+        # Bytes, because Python on Windows would not read piped text as UTF-8.
+        event = json.load(sys.stdin.buffer)
         if event["tool_input"].get("subagent_type") != "marcopolo:critic":
             return 0
         if event.get("agent_id"):

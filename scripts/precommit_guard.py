@@ -65,7 +65,8 @@ def has_criteria(directory):
 
 def main():
     try:
-        event = json.load(sys.stdin)
+        # Bytes, because Python on Windows would not read piped text as UTF-8.
+        event = json.load(sys.stdin.buffer)
         command = event.get("tool_input", {}).get("command", "")
         cwd = event.get("cwd") or os.getcwd()
         if "compare.py" not in command:

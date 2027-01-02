@@ -162,6 +162,22 @@ with tempfile.TemporaryDirectory() as tmp:
     if critic_exit(start, "{not json", path=t / "missing.jsonl") != 0:
         errors.append("draft_guard.py blocked the critic when it could not read the session")
 
+    # Claude Code sends hooks UTF-8. Python on Windows reads piped text as
+    # cp1252, which cannot decode every byte of it.
+    windows = dict(os.environ, PYTHONIOENCODING="cp1252")
+    folder = t / "Índice"
+    folder.mkdir()
+    (folder / "session.jsonl").write_text(start + "\n")
+    quoted = run.format("wrong.py:solve") + " # “quoted” ←"
+    for name, hook, event in (
+            ("draft_guard.py", guard2, {"tool_input": {"subagent_type": "marcopolo:critic", "prompt": "“quoted” ←"},
+                                        "transcript_path": str(folder / "session.jsonl")}),
+            ("precommit_guard.py", guard, {"tool_input": {"command": quoted}, "cwd": str(folder)})):
+        code = subprocess.run([sys.executable, hook], input=json.dumps(event, ensure_ascii=False).encode(),
+                              env=windows, capture_output=True).returncode
+        if code != 2:
+            errors.append(f"{name} let a call through that had characters outside cp1252")
+
 if errors:
     print("\n".join(errors))
     sys.exit(1)
